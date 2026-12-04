@@ -61,6 +61,7 @@ User task → which branch?
    - `skills/strategy-admin/SKILL.md` — users, groups, security roles, privileges, SCIM, tenants, license, server and project settings.
    - `skills/strategy-distribution/SKILL.md` — subscriptions, schedules, events, contacts, history list, scheduled model refresh.
    - `skills/strategy-content/SKILL.md` — reports, dashboards, documents, objects, folders, search, certification, cubes, datasets, Library.
+   - `skills/strategy-dashboard/SKILL.md` — build a dashboard's pages and visualizations from a JSON spec (rebuilds from a screenshot), save and verify it.
    - `skills/strategy-migration/SKILL.md` — packages, migrations, project duplication, Git backup/restore.
    - `skills/strategy-ops/SKILL.md` — monitors, jobs, caches, user connections, project load, telemetry, change journal, server scripts.
    - `skills/strategy-ai/SKILL.md` — agents, bots, questions, MCP readiness, Explorer, ontology.
@@ -99,6 +100,7 @@ For Mosaic work, distinguish the entry path:
 - `skills/strategy-automation/SKILL.md` — NLQ router.
 - `skills/strategy-validation/SKILL.md` — data-correctness validator.
 - `skills/strategy-model-assessment/` — question-driven model assessment: SKILL.md, `scripts/assess_model.py` (scope, relationships, lookups, run, grade, plan, check), `examples/`.
+- `skills/strategy-dashboard/` — dashboard authoring: `scripts/dashboard.py` (profile / check / build), the `sdc` builder package, the browser client, one catalog per visualization under `references/`, example specs.
 - `skills/create-unstructured-data/` — unstructured-data (nugget) creation for AI grounding: PPTX→Markdown extractor + multipart upload/status scripts.
 - `tests/` — hermetic unit tests (`python3 -m unittest discover -s tests`); run in CI.
 - `captures/` — dated tenant-specific transcripts (raw payload files stay local per `.gitignore`).

@@ -1,0 +1,220 @@
+{
+ "name": "Executive Overview - Profitability (spec build)",
+ "dataset": {
+  "name": "Superstore Sales Performance Analytics Model"
+ },
+ "overwrite": true,
+ "chapter_title": "Executive Overview",
+ "derived_metrics": [
+  {
+   "name": "Profit Ratio",
+   "formula": "[Profit Amount] / [Sales Amount]",
+   "format": "0.0%"
+  },
+  {
+   "name": "Profit per Order",
+   "formula": "[Profit Amount] / Count<Distinct=True>([Order])",
+   "format": "$#,##0.00"
+  },
+  {
+   "name": "Sales per Customer",
+   "formula": "[Sales Amount] / Count<Distinct=True>([Customer])",
+   "format": "$#,##0.00"
+  },
+  {
+   "name": "Avg. Discount",
+   "formula": "Avg([Discount Rate])",
+   "format": "0.00%"
+  },
+  {
+   "name": "Profitable Sales",
+   "formula": "Sum(If([Profit Amount] >= 0, [Sales Amount], 0))",
+   "format": "$#,##0"
+  },
+  {
+   "name": "Unprofitable Sales",
+   "formula": "Sum(If([Profit Amount] < 0, [Sales Amount], 0))",
+   "format": "$#,##0"
+  }
+ ],
+ "number_formats": {
+  "Sales Amount": "$#,##0",
+  "Profit Amount": "$#,##0",
+  "Order Quantity": "#,##0"
+ },
+ "filters": [
+  {
+   "attribute": "Region",
+   "style": "drop_down"
+  },
+  {
+   "attribute": "Order Date",
+   "style": "slider"
+  },
+  {
+   "metric": "Profit Ratio",
+   "style": "slider"
+  }
+ ],
+ "pages": [
+  {
+   "id": "profitability",
+   "title": "Profitability",
+   "layout": "freeform",
+   "items": [
+    {
+     "id": "title",
+     "type": "text",
+     "text": "Executive Overview - Profitability",
+     "font": {
+      "name": "Open Sans",
+      "size": 20,
+      "color": "#333333"
+     },
+     "box": [
+      1,
+      0.5,
+      60,
+      7
+     ]
+    },
+    {
+     "id": "kpis",
+     "type": "iconic_kpi",
+     "title": "KPIs",
+     "metrics": [
+      "Sales Amount",
+      "Profit Amount",
+      "Profit Ratio",
+      "Profit per Order",
+      "Sales per Customer",
+      "Avg. Discount",
+      "Order Quantity"
+     ],
+     "labels": {
+      "Sales Amount": "Sales",
+      "Profit Amount": "Profit",
+      "Order Quantity": "Quantity"
+     },
+     "content": "name_and_value",
+     "card_layout": "grid",
+     "columns": 7,
+     "card_alignment": "middle",
+     "icon": false,
+     "tooltip": false,
+     "background": {
+      "color": "#FFFFFF"
+     },
+     "box": [
+      1,
+      10,
+      98,
+      9
+     ]
+    },
+    {
+     "id": "map",
+     "type": "map",
+     "title_bar": false,
+     "geo": "City",
+     "color_by": "Profit Ratio",
+     "size_by": "Sales Amount",
+     "layer_name": "Cities",
+     "zoom": 3.3,
+     "center": [
+      -96.5,
+      38.5
+     ],
+     "bands": [
+      {
+       "color": "#9E3A1E",
+       "ceil": -0.3
+      },
+      {
+       "color": "#D2601F",
+       "flr": -0.3,
+       "ceil": -0.15
+      },
+      {
+       "color": "#F39437",
+       "flr": -0.15,
+       "ceil": 0
+      },
+      {
+       "color": "#86BCE0",
+       "flr": 0,
+       "ceil": 0.15
+      },
+      {
+       "color": "#4F82B8",
+       "flr": 0.15,
+       "ceil": 0.3
+      },
+      {
+       "color": "#24527F",
+       "flr": 0.3
+      }
+     ],
+     "box": [
+      1,
+      20,
+      98,
+      49
+     ]
+    },
+    {
+     "id": "by_segment",
+     "type": "chart",
+     "vis": "areaStacked",
+     "title": "Monthly Sales by Segment - States: All",
+     "zones": {
+      "xAxis": "Order Month",
+      "yAxis": [
+       "Unprofitable Sales",
+       "Profitable Sales"
+      ],
+      "rows": "Customer Segment"
+     },
+     "metric_colors": {
+      "Profitable Sales": "#5F86C3",
+      "Unprofitable Sales": "#FBB03B"
+     },
+     "legend": false,
+     "data_labels": "hide",
+     "box": [
+      1,
+      70,
+      48.5,
+      29.5
+     ]
+    },
+    {
+     "id": "by_category",
+     "type": "chart",
+     "vis": "areaStacked",
+     "title": "Monthly Sales by Product Category - States: All",
+     "zones": {
+      "xAxis": "Order Month",
+      "yAxis": [
+       "Unprofitable Sales",
+       "Profitable Sales"
+      ],
+      "rows": "Product Category"
+     },
+     "metric_colors": {
+      "Profitable Sales": "#5F86C3",
+      "Unprofitable Sales": "#FBB03B"
+     },
+     "legend": false,
+     "data_labels": "hide",
+     "box": [
+      50.5,
+      70,
+      48.5,
+      29.5
+     ]
+    }
+   ]
+  }
+ ]
+}

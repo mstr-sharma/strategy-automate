@@ -1,6 +1,6 @@
 ---
 name: strategy-content
-description: Find, run, export, create and organize Strategy (formerly MicroStrategy) content over REST — reports, dashboards (dossiers) and documents, prompt answers, PDF / Excel / CSV exports, quick and metadata search, lineage, folders, object copy, move, rename and delete, certification, Library publications and content groups, classic and data-import cubes (publish, refresh, status, data) and Push Data datasets. Use it for "report", "dashboard", "dossier", "document", "export to PDF/Excel/CSV", "run a report", "prompt answers", "search objects", "folder", "copy/move object", "certify", "Library publish", "cube", "dataset", "refresh a cube" or "what uses this object". Every call goes through strategy_api.py, validated against the tenant's own OpenAPI spec. Building or publishing Mosaic models belongs to build-mosaic-model.
+description: Find, run, export, create and organize Strategy (formerly MicroStrategy) content over REST — reports, dashboards (dossiers) and documents, prompt answers, PDF / Excel / CSV exports, quick and metadata search, lineage, folders, object copy, move, rename and delete, certification, Library publications and content groups, classic and data-import cubes (publish, refresh, status, data) and Push Data datasets. Use it for "report", "dashboard", "dossier", "document", "export to PDF/Excel/CSV", "run a report", "prompt answers", "search objects", "folder", "copy/move object", "certify", "Library publish", "cube", "dataset", "refresh a cube" or "what uses this object". Every call goes through strategy_api.py, validated against the tenant's own OpenAPI spec. Building or publishing Mosaic models belongs to build-mosaic-model; building a dashboard's pages and visualizations from a spec or screenshot belongs to strategy-dashboard.
 ---
 
 # Strategy content
@@ -144,7 +144,7 @@ $API call createDraftDossierInstance --body '{"datasets": [{"id": "<datasetId>"}
 $API call documentSaveAs -p id=<id> -p instanceId=<mid> --body '{"name": "<name>", "folderId": "<folderId>"}' --yes
 ```
 
-- Save with the `id` the create call returned (the docs' sample shows all zeros). The layout is server-generated: adding, removing or rebinding visualizations is not in REST — use Workstation, or copy a template dashboard (`copyObject` with `type=55`).
+- Save with the `id` the create call returned (the docs' sample shows all zeros). The layout is server-generated: adding, removing or rebinding visualizations is not in the public REST API. To build pages and visualizations from code, use `skills/strategy-dashboard/SKILL.md` (it replays the dashboard editor's own actions); otherwise Workstation, or copy a template dashboard (`copyObject` with `type=55`).
 - `updateDossierInstanceDatasets` (add or replace datasets) and `applyTheme` work on the instance before `documentSaveAs`.
 
 ### 7. Cubes: classify, publish or refresh, status, data

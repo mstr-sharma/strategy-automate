@@ -1,0 +1,1726 @@
+[
+ {
+  "name": "set_layout",
+  "js": "setLayout",
+  "args": [
+   "K53",
+   {
+    "t": "b",
+    "o": "v",
+    "children": [
+     {
+      "t": "c",
+      "k": "K52",
+      "l": 50
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "set_freeform_layout",
+  "js": "setFreeformLayout",
+  "args": [
+   "K53",
+   [
+    {
+     "k": "W70",
+     "x": 0,
+     "y": 0,
+     "w": 56.2,
+     "h": 44
+    },
+    {
+     "k": "W91",
+     "x": 3.7,
+     "y": 5,
+     "w": 30,
+     "h": 5
+    },
+    {
+     "k": "W91",
+     "x": 3.7,
+     "y": 11.6,
+     "w": 30,
+     "h": 2.6,
+     "exactHeight": true
+    },
+    {
+     "k": "K52",
+     "x": 22.6,
+     "y": 38.2,
+     "w": 17.4,
+     "h": 14.6
+    },
+    {
+     "k": "W62",
+     "x": 0.1,
+     "y": 0.2,
+     "w": 33.333,
+     "h": 0.7
+    }
+   ]
+  ]
+ },
+ {
+  "name": "insert_chart_ring",
+  "js": "insertChart",
+  "py": "insert_chart",
+  "opts": {
+   "newKey": "W62",
+   "vis": {
+    "shape": "Ring",
+    "visType": 62
+   },
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "W62",
+      "l": 100
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "insert_chart_stacked",
+  "js": "insertChart",
+  "opts": {
+   "newKey": "W63",
+   "vis": {
+    "shape": "Bar",
+    "visType": 6,
+    "subtype": "Stacked"
+   },
+   "pageKey": "W300",
+   "layout": {
+    "t": "b"
+   }
+  }
+ },
+ {
+  "name": "change_type",
+  "js": "changeType",
+  "args": [
+   "K52",
+   {
+    "shape": "Bar",
+    "visType": 70
+   },
+   521
+  ]
+ },
+ {
+  "name": "fill_zones",
+  "js": "fillZones",
+  "args": [
+   "W62",
+   "DS1",
+   [
+    {
+     "zoneId": 3,
+     "unitId": "A1",
+     "unitType": 12
+    },
+    {
+     "zoneId": 4,
+     "unitId": "M1",
+     "unitType": 4,
+     "unitPos": 2,
+     "ax": 1
+    }
+   ]
+  ]
+ },
+ {
+  "name": "add_to_grid",
+  "js": "addToGrid",
+  "args": [
+   "K52",
+   "DS1",
+   "A1",
+   12,
+   1
+  ]
+ },
+ {
+  "name": "add_to_grid_pos",
+  "js": "addToGrid",
+  "args": [
+   "K52",
+   "DS1",
+   "M1",
+   4,
+   2,
+   3
+  ]
+ },
+ {
+  "name": "set_title",
+  "js": "setTitle",
+  "args": [
+   "W62",
+   "Net flows"
+  ]
+ },
+ {
+  "name": "title_bar",
+  "js": "titleBar",
+  "args": [
+   "W62",
+   true,
+   "Brief"
+  ]
+ },
+ {
+  "name": "title_bar_hide",
+  "js": "titleBar",
+  "args": [
+   "W62",
+   false
+  ]
+ },
+ {
+  "name": "set_widget_props",
+  "js": "setWidgetProps",
+  "args": [
+   "W62",
+   "X.Class",
+   {
+    "a": "1",
+    "b": 2.5,
+    "c": true,
+    "d": {
+     "x": 1
+    },
+    "e": "<\"&>"
+   }
+  ]
+ },
+ {
+  "name": "set_widget_props_cvp",
+  "js": "setWidgetProps",
+  "args": [
+   "W62",
+   "X.Class",
+   {
+    "ftFgGrpA": "1"
+   },
+   "cvp"
+  ]
+ },
+ {
+  "name": "chart_format_plain",
+  "js": "chartFormat",
+  "args": [
+   "W62",
+   {
+    "shape": "Bar",
+    "visType": 70
+   },
+   {
+    "LegendVisibleness": "Hide"
+   }
+  ]
+ },
+ {
+  "name": "chart_format_axes",
+  "js": "chartFormat",
+  "args": [
+   "W62",
+   {
+    "shape": "Bar",
+    "visType": 71
+   },
+   {
+    "axisOrigin": {
+     "M1": 100
+    },
+    "axisRange": {
+     "M1": [
+      0,
+      2.5
+     ]
+    },
+    "seriesColor": "#970A2F",
+    "DataLabel": "Hide"
+   }
+  ]
+ },
+ {
+  "name": "insert_line_curved",
+  "js": "insertLine",
+  "opts": {
+   "newKey": "W64",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "x": "A1",
+   "metric": "M1",
+   "color": "#123456"
+  }
+ },
+ {
+  "name": "insert_line_multi",
+  "js": "insertLine",
+  "opts": {
+   "newKey": "W64",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "x": [
+    "A1",
+    "A2"
+   ],
+   "metrics": [
+    "M1",
+    "M2"
+   ],
+   "style": "straight",
+   "markers": true,
+   "dataLabels": true,
+   "props": {
+    "LegendVisibleness": "Show"
+   }
+  }
+ },
+ {
+  "name": "insert_line_breakby",
+  "js": "insertLine",
+  "opts": {
+   "newKey": "W64",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "x": "A1",
+   "metric": "M1",
+   "breakBy": "A3",
+   "smoothness": 0.6
+  }
+ },
+ {
+  "name": "element_colors",
+  "js": "elementColors",
+  "args": [
+   "A1",
+   {
+    "RILA": "#970A2F",
+    "VA": "#222"
+   },
+   "W62"
+  ]
+ },
+ {
+  "name": "metric_colors",
+  "js": "metricColors",
+  "args": [
+   {
+    "M1": "#00ff00"
+   }
+  ]
+ },
+ {
+  "name": "sort_by_metric",
+  "js": "sortByMetric",
+  "args": [
+   "W62",
+   "M1",
+   true
+  ],
+  "opts": {
+   "axis": 2,
+   "element": {
+    "attrId": "A1",
+    "value": "West"
+   }
+  }
+ },
+ {
+  "name": "sort_by_metric_default",
+  "js": "sortByMetric",
+  "args": [
+   "W62",
+   "M1"
+  ]
+ },
+ {
+  "name": "number_format",
+  "js": "numberFormat",
+  "args": [
+   [
+    "M1",
+    "M2"
+   ],
+   "$#,##0.0,,,\"B\""
+  ]
+ },
+ {
+  "name": "card_border",
+  "js": "cardBorder",
+  "args": [
+   "W62",
+   "#FFFFFF",
+   8,
+   5
+  ]
+ },
+ {
+  "name": "set_fill_viz",
+  "js": "setFill",
+  "args": [
+   "W62",
+   521
+  ],
+  "opts": {
+   "container": "none",
+   "title": "#970A2F",
+   "titleFont": {
+    "Color": "16777215"
+   }
+  }
+ },
+ {
+  "name": "set_fill_selector",
+  "js": "setFill",
+  "args": [
+   "W80",
+   111
+  ],
+  "opts": {
+   "container": "#ffffff",
+   "keyContext": "1\u001eW79\u001eW80"
+  }
+ },
+ {
+  "name": "insert_custom_vis",
+  "js": "insertCustomVis",
+  "opts": {
+   "newKey": "W66",
+   "visName": "ImageEnhancedKPI",
+   "layout": {
+    "t": "b"
+   }
+  }
+ },
+ {
+  "name": "insert_donut",
+  "js": "insertDonut",
+  "opts": {
+   "newKey": "W67",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "metric": "M1",
+   "slice": "A1",
+   "colors": {
+    "RILA": "#970A2F"
+   },
+   "props": {
+    "innerRatio": 70,
+    "padding": 1.5
+   }
+  }
+ },
+ {
+  "name": "insert_donut_full",
+  "js": "insertDonut",
+  "opts": {
+   "newKey": "W67",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "metric": "M1",
+   "slice": "A1",
+   "colorBy": "A2",
+   "target": "M2",
+   "breakBy": "A3"
+  }
+ },
+ {
+  "name": "insert_kpi_card",
+  "js": "insertKpiCard",
+  "opts": {
+   "newKey": "W310",
+   "layout": {
+    "t": "b"
+   },
+   "title": "Face Amount"
+  }
+ },
+ {
+  "name": "insert_kpi_card_untitled",
+  "js": "insertKpiCard",
+  "opts": {
+   "newKey": "W310",
+   "pageKey": "W300",
+   "layout": {
+    "t": "b"
+   }
+  }
+ },
+ {
+  "name": "to_kpi_card",
+  "js": "toKpiCard",
+  "args": [
+   "K52"
+  ]
+ },
+ {
+  "name": "set_kpi_card_props",
+  "js": "setKpiCardProps",
+  "args": [
+   "W310",
+   {
+    "gcc": "1",
+    "tst": "1",
+    "ks": "custom",
+    "cks": [
+     {
+      "id": "custom",
+      "bgColor": "#FFFFFF",
+      "bgOpacity": 100
+     }
+    ],
+    "nfts": {
+     "label": {
+      "fc": "#35383A",
+      "fw": false,
+      "ff": "Open Sans"
+     },
+     "trend_identity": {
+      "fc": "#fff"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "add_narratives",
+  "js": "addNarratives",
+  "opts": {
+   "newKey": "W414",
+   "layout": {
+    "t": "b"
+   },
+   "pageKey": "W300",
+   "sources": [
+    "W301",
+    "W402"
+   ],
+   "instruction": "Write a brief. Cite $ values & trends."
+  }
+ },
+ {
+  "name": "add_text",
+  "js": "addText",
+  "opts": {
+   "pageKey": "K53",
+   "fieldKey": "W91",
+   "nodeKey": "W95",
+   "text": "Back to Home",
+   "font": {
+    "Bold": -1,
+    "Size": "14",
+    "Color": "16777215",
+    "Name": "Times New Roman"
+   }
+  }
+ },
+ {
+  "name": "add_text_plain",
+  "js": "addText",
+  "opts": {
+   "pageKey": "K53",
+   "fieldKey": "W91",
+   "nodeKey": "W95",
+   "text": "Hi"
+  }
+ },
+ {
+  "name": "add_rich_text",
+  "js": "addRichText",
+  "opts": {
+   "fieldKey": "W322",
+   "nodeKey": "W342",
+   "name": "Brand",
+   "transparent": true,
+   "runs": [
+    {
+     "text": "Example Insurance Co.",
+     "bold": true,
+     "size": 22,
+     "color": "#FFFFFF",
+     "font": "timesnewroman"
+    },
+    {
+     "text": "\n",
+     "align": "center",
+     "header": 2
+    },
+    {
+     "text": "Clarity – for every “decision”, 100% ✓",
+     "italic": true,
+     "underline": true,
+     "strike": true
+    }
+   ],
+   "align": "right",
+   "list": "bullet",
+   "indent": 1
+  }
+ },
+ {
+  "name": "add_rich_text_layout",
+  "js": "addRichText",
+  "opts": {
+   "pageKey": "W300",
+   "fieldKey": "W322",
+   "nodeKey": "W342",
+   "createNode": false,
+   "runs": [
+    {
+     "text": "x"
+    }
+   ],
+   "layout": {
+    "t": "b"
+   }
+  }
+ },
+ {
+  "name": "set_link_page",
+  "js": "setLink",
+  "opts": {
+   "fieldKey": "W423",
+   "nodeKey": "W443",
+   "to": {
+    "page": "K53"
+   },
+   "tooltip": "Back to Home"
+  }
+ },
+ {
+  "name": "set_link_url",
+  "js": "setLink",
+  "opts": {
+   "fieldKey": "W423",
+   "nodeKey": "W443",
+   "to": {
+    "url": "https://example.com/a?b=1&c=\"2\""
+   }
+  }
+ },
+ {
+  "name": "set_link_url_same_tab",
+  "js": "setLink",
+  "opts": {
+   "fieldKey": "W423",
+   "nodeKey": "W443",
+   "to": {
+    "url": "https://example.com",
+    "newTab": false
+   }
+  }
+ },
+ {
+  "name": "set_link_dashboard",
+  "js": "setLink",
+  "opts": {
+   "fieldKey": "W423",
+   "nodeKey": "W443",
+   "to": {
+    "dashboard": "D1",
+    "page": "K53",
+    "passVizSelections": false
+   }
+  }
+ },
+ {
+  "name": "set_link_remove",
+  "js": "setLink",
+  "opts": {
+   "fieldKey": "W423",
+   "nodeKey": "W443",
+   "to": null
+  }
+ },
+ {
+  "name": "insert_image",
+  "js": "insertImage",
+  "opts": {
+   "fieldKey": "W321",
+   "nodeKey": "W341",
+   "url": "https://images.unsplash.com/photo-1?w=1600&q=80",
+   "name": "Hero image"
+  }
+ },
+ {
+  "name": "insert_image_layout",
+  "js": "insertImage",
+  "opts": {
+   "fieldKey": "W321",
+   "nodeKey": "W341",
+   "url": "u",
+   "createNode": false,
+   "sizeMode": 2,
+   "layout": {
+    "t": "b"
+   }
+  }
+ },
+ {
+  "name": "insert_shape_rect",
+  "js": "insertShape",
+  "opts": {
+   "fieldKey": "W320",
+   "nodeKey": "W340",
+   "shape": "Rectangle",
+   "fill": "#970A2F",
+   "stroke": "#970A2F",
+   "strokeWidth": 0,
+   "settings": {
+    "radius": 15
+   }
+  }
+ },
+ {
+  "name": "insert_shape_line",
+  "js": "insertShape",
+  "opts": {
+   "fieldKey": "W320",
+   "nodeKey": "W340",
+   "shape": "Line",
+   "dash": "dash",
+   "opacity": 0.5,
+   "strokeWidth": 1.5
+  }
+ },
+ {
+  "name": "insert_shape_triangle",
+  "js": "insertShape",
+  "opts": {
+   "fieldKey": "W320",
+   "nodeKey": "W340",
+   "shape": "Triangle",
+   "dash": "4, 4",
+   "layout": {
+    "t": "b"
+   },
+   "createNode": false
+  }
+ },
+ {
+  "name": "add_page",
+  "js": "addPage",
+  "opts": {
+   "pageKey": "W300",
+   "pageStack": "K44",
+   "proto": "K51",
+   "vizKey": "W301",
+   "title": "Individual Markets",
+   "index": 2
+  }
+ },
+ {
+  "name": "rename_chapter",
+  "js": "renameChapter",
+  "args": [
+   "K1",
+   "Overview"
+  ]
+ },
+ {
+  "name": "rename_page",
+  "js": "renamePage",
+  "args": [
+   "K53",
+   "Home"
+  ]
+ },
+ {
+  "name": "enable_auto_summary",
+  "js": "enableAutoSummary"
+ },
+ {
+  "name": "enable_auto_summary_custom",
+  "js": "enableAutoSummary",
+  "opts": {
+   "instruction": "Summarize.",
+   "keyStart": 900
+  }
+ },
+ {
+  "name": "save_as",
+  "js": "saveAs",
+  "args": [
+   "My dash",
+   "F1"
+  ]
+ },
+ {
+  "name": "save_as_overwrite_no_summary",
+  "js": "saveAs",
+  "args": [
+   "My dash",
+   "F1"
+  ],
+  "opts": {
+   "autoSummary": false,
+   "overwrite": true
+  }
+ },
+ {
+  "name": "save",
+  "js": "save"
+ },
+ {
+  "name": "title_format_two_lines",
+  "js": "titleFormat",
+  "args": [
+   "W62"
+  ],
+  "opts": {
+   "lines": 2,
+   "subtitle": "uses 2 lines for Title",
+   "align": "center",
+   "wrap": true
+  }
+ },
+ {
+  "name": "title_format_fonts",
+  "js": "titleFormat",
+  "args": [
+   "W62"
+  ],
+  "opts": {
+   "subtitle": "different fonts",
+   "align": "right",
+   "font": {
+    "Name": "Inter",
+    "Size": "12",
+    "Bold": -1,
+    "Italic": -1,
+    "Underline": -1,
+    "Color": "3090881"
+   },
+   "subtitleFont": {
+    "Name": "Open Sans",
+    "Size": "9"
+   },
+   "subtitleWrap": false,
+   "unitType": 522
+  }
+ },
+ {
+  "name": "title_format_one_line",
+  "js": "titleFormat",
+  "args": [
+   "W62"
+  ],
+  "opts": {
+   "lines": 1,
+   "align": "left"
+  }
+ },
+ {
+  "name": "title_format_wrap_only",
+  "js": "titleFormat",
+  "args": [
+   "W62"
+  ],
+  "opts": {
+   "wrap": false
+  }
+ },
+ {
+  "name": "reference_line_average",
+  "js": "referenceLine",
+  "args": [
+   "W62",
+   "M1"
+  ]
+ },
+ {
+  "name": "reference_line_max_all",
+  "js": "referenceLine",
+  "args": [
+   "W62",
+   "M1"
+  ],
+  "opts": {
+   "type": "maximum",
+   "label": [
+    "type",
+    "metric",
+    "value"
+   ],
+   "index": 2
+  }
+ },
+ {
+  "name": "reference_line_constant",
+  "js": "referenceLine",
+  "args": [
+   "W62",
+   "M1"
+  ],
+  "opts": {
+   "type": "constant",
+   "value": 75,
+   "label": [
+    "type",
+    "value"
+   ],
+   "color": "#C1292F",
+   "style": "solid",
+   "thickness": 2,
+   "font": {
+    "family": "Inter",
+    "size": "10pt",
+    "color": "#000000"
+   }
+  }
+ },
+ {
+  "name": "reference_line_constant_missing",
+  "js": "referenceLine",
+  "args": [
+   "W62",
+   "M1"
+  ],
+  "opts": {
+   "type": "constant"
+  }
+ },
+ {
+  "name": "reference_line_bitmask",
+  "js": "referenceLine",
+  "args": [
+   "W62",
+   "M1"
+  ],
+  "opts": {
+   "type": "minimum",
+   "label": 1
+  }
+ },
+ {
+  "name": "insert_chart_clustered",
+  "js": "insertChart",
+  "opts": {
+   "newKey": "W70",
+   "vis": {
+    "shape": "Bar",
+    "visType": 10,
+    "subtype": "Clustered"
+   },
+   "layout": {
+    "t": "b"
+   }
+  }
+ },
+ {
+  "name": "chart_look_pie_v1",
+  "js": "chartLook",
+  "args": [
+   "W80",
+   {
+    "shape": "Pie",
+    "visType": 61
+   },
+   {
+    "dataLabels": [
+     "text",
+     "value",
+     "percent"
+    ],
+    "legend": {
+     "position": "left",
+     "align": "top",
+     "shape": "circle"
+    }
+   }
+  ]
+ },
+ {
+  "name": "chart_look_ring_v4",
+  "js": "chartLook",
+  "args": [
+   "W81",
+   {
+    "shape": "Ring",
+    "visType": 62
+   },
+   {
+    "dataLabels": [
+     "text"
+    ],
+    "markerSize": 0.9,
+    "leaderLines": "auto",
+    "legend": {
+     "position": "right",
+     "align": "top",
+     "shape": "line",
+     "title": false
+    }
+   }
+  ]
+ },
+ {
+  "name": "chart_look_top_default_align",
+  "js": "chartLook",
+  "args": [
+   "W82",
+   {
+    "shape": "Pie",
+    "visType": 61
+   },
+   {
+    "dataLabels": [
+     "percent",
+     "value"
+    ],
+    "markerSize": 1.0,
+    "legend": {
+     "position": "top",
+     "title": true,
+     "shape": "roundedRectangle"
+    },
+    "leaderLines": "hide"
+   }
+  ]
+ },
+ {
+  "name": "chart_look_hidden_extra_wins",
+  "js": "chartLook",
+  "args": [
+   "W83",
+   {
+    "shape": "Ring",
+    "visType": 62
+   },
+   {
+    "legend": false,
+    "dataLabels": "hide"
+   },
+   {
+    "DataLabel": "Show only values",
+    "LegendPosition": "13"
+   }
+  ]
+ },
+ {
+  "name": "chart_look_bad_align",
+  "js": "chartLook",
+  "args": [
+   "W84",
+   {
+    "shape": "Pie",
+    "visType": 61
+   },
+   {
+    "legend": {
+     "position": "bottom",
+     "align": "top"
+    }
+   }
+  ]
+ },
+ {
+  "name": "insert_modern_grid",
+  "js": "insertModernGrid",
+  "opts": {
+   "newKey": "W90",
+   "datasetId": "DS",
+   "rows": [
+    "A1",
+    "A2"
+   ],
+   "columns": [
+    "A3"
+   ],
+   "metrics": [
+    "M1",
+    "M2"
+   ],
+   "title": "Sales grid"
+  }
+ },
+ {
+  "name": "insert_modern_grid_plain",
+  "js": "insertModernGrid",
+  "opts": {
+   "newKey": "W91",
+   "datasetId": "DS",
+   "rows": [
+    "A1"
+   ],
+   "metrics": [
+    "M1"
+   ],
+   "pageKey": "W300"
+  }
+ },
+ {
+  "name": "insert_kpi_iconic",
+  "js": "insertKpi",
+  "py": "insert_kpi",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "W70",
+      "l": 100
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "to_iconic_kpi",
+  "js": "toIconicKpi",
+  "args": [
+   "K52"
+  ]
+ },
+ {
+  "name": "set_kpi_icon",
+  "js": "setKpiIcon",
+  "args": [
+   "W70",
+   "M1",
+   "delivery_truck_speed-fill.svg"
+  ]
+ },
+ {
+  "name": "set_kpi_properties",
+  "js": "setKpiProperties",
+  "args": [
+   "W70",
+   {
+    "layoutType": 0,
+    "secondaryMetricName": "Target",
+    "showMetricName": true
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_full",
+  "js": "iconicKpiLook",
+  "args": [
+   "W70",
+   "M1",
+   {
+    "icon": false,
+    "tooltip": true,
+    "trend": "line",
+    "previousValueLabel": "Previous Month",
+    "referenceLine": {
+     "value": 1000000,
+     "label": "Target"
+    },
+    "change": false,
+    "fillOpacity": 100
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_extra",
+  "js": "iconicKpiLook",
+  "args": [
+   "W71",
+   "M1",
+   {
+    "icon": true,
+    "trend": "bar",
+    "change": "amount"
+   },
+   {
+    "cardAlignment": "left"
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_bad_trend",
+  "js": "iconicKpiLook",
+  "args": [
+   "W71",
+   "M1",
+   {
+    "trend": "pie"
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_ref_line_color",
+  "js": "iconicKpiLook",
+  "args": [
+   "W72",
+   "M1",
+   {
+    "referenceLine": {
+     "value": 2.5,
+     "label": "",
+     "color": "#c1292f",
+     "style": "1pt solid"
+    },
+    "change": "percent"
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_strip",
+  "js": "iconicKpiLook",
+  "args": [
+   "K52",
+   "M1",
+   {
+    "icon": false,
+    "tooltip": false,
+    "content": "nameAndValue",
+    "layout": "grid",
+    "columns": 5,
+    "alignment": "middle"
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_all_cards_background",
+  "js": "iconicKpiLook",
+  "args": [
+   "W70",
+   "M1",
+   {
+    "layout": "vertical",
+    "background": {
+     "color": "#E8EEF9"
+    }
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_background_opacity",
+  "js": "iconicKpiLook",
+  "args": [
+   "W70",
+   "M1",
+   {
+    "layout": "stacked",
+    "background": {
+     "color": "#ABABAB",
+     "opacity": 40
+    }
+   }
+  ]
+ },
+ {
+  "name": "iconic_kpi_look_bad_layout",
+  "js": "iconicKpiLook",
+  "args": [
+   "W70",
+   "M1",
+   {
+    "layout": "carousel"
+   }
+  ]
+ },
+ {
+  "name": "kpi_card_formats",
+  "js": "kpiCardFormats",
+  "args": [
+   "K52",
+   [
+    {
+     "metricId": "M1",
+     "background": "#ABABAB"
+    },
+    {
+     "metricId": "M2",
+     "background": "#FFF4D6",
+     "opacity": 60,
+     "icon": "payments-fill.svg"
+    },
+    {
+     "metricId": "M3",
+     "icon": "route-fill.svg"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "rename_metric_in_viz",
+  "js": "rename",
+  "args": [
+   "K52",
+   "M1",
+   4,
+   "YEAR TO DATE SALES"
+  ]
+ },
+ {
+  "name": "create_derived_metric_no_id",
+  "js": "createDerivedMetric",
+  "py": "create_derived_metric",
+  "args": [
+   "DS",
+   "Active Producers",
+   "Sum(If([Producer Category]@ID = \"Active Producer\", 1, 0))",
+   "#,##0"
+  ]
+ },
+ {
+  "name": "dashboard_format_background",
+  "js": "dashboardFormat",
+  "opts": {
+   "background": "#B9D3EE"
+  }
+ },
+ {
+  "name": "dashboard_format_hover_on",
+  "js": "dashboardFormat",
+  "opts": {
+   "hoverHighlight": true
+  }
+ },
+ {
+  "name": "dashboard_format_nothing",
+  "js": "dashboardFormat",
+  "opts": {}
+ },
+ {
+  "name": "save_as_keep_hover",
+  "js": "saveAs",
+  "args": [
+   "Name",
+   "FOLDER"
+  ],
+  "opts": {
+   "hoverHighlight": true,
+   "autoSummary": false
+  }
+ },
+ {
+  "name": "number_format_in_grid",
+  "js": "numberFormat",
+  "args": [
+   [
+    "M1",
+    "M2"
+   ],
+   "$#,##0.0,,\"M\"",
+   7,
+   "W90"
+  ]
+ },
+ {
+  "name": "metric_limit_top15",
+  "js": "metricLimit",
+  "args": [
+   "W90",
+   "M1",
+   "Rank",
+   "<=",
+   15
+  ]
+ },
+ {
+  "name": "metric_limit_bad_op",
+  "js": "metricLimit",
+  "args": [
+   "W90",
+   "M1",
+   "Rank",
+   "~",
+   15
+  ]
+ },
+ {
+  "name": "condition_thresholds_new",
+  "js": "conditionThresholds",
+  "args": [
+   "W90",
+   "M3",
+   [
+    {
+     "metricId": "M2",
+     "metricName": "Prior \"YTD\"",
+     "op": "=",
+     "value": 0,
+     "font": "#339966",
+     "replaceText": "new"
+    },
+    {
+     "metricId": "M2",
+     "metricName": "Prior YTD",
+     "op": ">",
+     "value": 1.5,
+     "fill": "#ffeeee"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "attribute_thresholds_level",
+  "js": "attributeThresholds",
+  "args": [
+   "W90",
+   "A1",
+   "Producer Level",
+   [
+    {
+     "value": "Platinum",
+     "color": "#333399"
+    },
+    {
+     "value": "Gold",
+     "color": "#ffcc00"
+    }
+   ]
+  ]
+ },
+ {
+  "name": "metric_thresholds_sign",
+  "js": "metricThresholds",
+  "args": [
+   "W90",
+   "M3",
+   [
+    {
+     "font": "#ff0000",
+     "ceil": 0
+    },
+    {
+     "font": "#008000",
+     "flr": 0
+    }
+   ]
+  ]
+ },
+ {
+  "name": "metric_thresholds_percent",
+  "js": "metricThresholds",
+  "args": [
+   "W90",
+   "M3",
+   [
+    {
+     "color": "#ffcc00",
+     "ceil": 25.5
+    },
+    {
+     "color": "#00ff00",
+     "flr": 25.5
+    }
+   ],
+   "percent"
+  ]
+ },
+ {
+  "name": "insert_mapbox",
+  "js": "insertMapbox",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "K52",
+      "l": 50
+     },
+     {
+      "t": "c",
+      "k": "W70",
+      "l": 50
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "insert_map_bubble",
+  "js": "insertMap",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "K52",
+      "l": 50
+     },
+     {
+      "t": "c",
+      "k": "W70",
+      "l": 50
+     }
+    ]
+   },
+   "datasetId": "DS",
+   "geo": "GEO",
+   "latForm": "LAT",
+   "lngForm": "LNG",
+   "colorBy": "PR",
+   "sizeBy": "SALES",
+   "tooltip": [
+    "QTY"
+   ],
+   "layerName": "Cities",
+   "zoom": 3.3,
+   "center": [
+    -96.5,
+    38.5
+   ],
+   "bands": [
+    {
+     "color": "#9E3A1E",
+     "ceil": -0.3
+    },
+    {
+     "color": "#F39437",
+     "flr": -0.3,
+     "ceil": 0
+    },
+    {
+     "color": "#86BCE0",
+     "flr": 0,
+     "ceil": 0.3
+    },
+    {
+     "color": "#24527F",
+     "flr": 0.3
+    }
+   ]
+  }
+ },
+ {
+  "name": "insert_map_area",
+  "js": "insertMap",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "K52",
+      "l": 50
+     },
+     {
+      "t": "c",
+      "k": "W70",
+      "l": 50
+     }
+    ]
+   },
+   "datasetId": "DS",
+   "geo": "STATE",
+   "colorBy": "PR",
+   "type": "area",
+   "boundary": "adm1",
+   "legend": false,
+   "zoom": 4,
+   "props": {
+    "LegendPosition": "2"
+   }
+  }
+ },
+ {
+  "name": "insert_map_tooltips",
+  "js": "insertMap",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "K52",
+      "l": 50
+     },
+     {
+      "t": "c",
+      "k": "W70",
+      "l": 50
+     }
+    ]
+   },
+   "datasetId": "DS",
+   "geo": "GEO",
+   "latForm": "LAT",
+   "lngForm": "LNG",
+   "tooltip": [
+    "A1",
+    "A2"
+   ]
+  }
+ },
+ {
+  "name": "insert_map_bad_type",
+  "js": "insertMap",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b",
+    "o": "h",
+    "children": [
+     {
+      "t": "c",
+      "k": "K52",
+      "l": 50
+     },
+     {
+      "t": "c",
+      "k": "W70",
+      "l": 50
+     }
+    ]
+   },
+   "datasetId": "DS",
+   "geo": "GEO",
+   "type": "marker"
+  }
+ },
+ {
+  "name": "form_display",
+  "js": "formDisplay",
+  "args": [
+   "W70",
+   "GEO"
+  ],
+  "opts": {
+   "add": [
+    "LAT",
+    "LNG"
+   ],
+   "remove": [
+    "ID"
+   ],
+   "unitPos": 1
+  }
+ },
+ {
+  "name": "add_chapter_filter",
+  "js": "addChapterFilter",
+  "args": [
+   "ATTR",
+   "Region"
+  ]
+ },
+ {
+  "name": "add_chapter_filter_full",
+  "js": "addChapterFilter",
+  "args": [
+   "ATTR",
+   "Category",
+   [
+    "Furniture",
+    [
+     "20260718",
+     "7/18/2026"
+    ]
+   ],
+   "W86",
+   "W87"
+  ],
+  "opts": {
+   "style": 0,
+   "cascadeTo": [
+    "W90"
+   ],
+   "order": 2
+  }
+ },
+ {
+  "name": "add_date_filter",
+  "js": "addDateFilter",
+  "opts": {
+   "attrId": "DATE",
+   "formId": "FORM",
+   "name": "Order Date",
+   "fn": 17,
+   "value": "1/1/2025\u001e12/31/2025",
+   "nodeKey": "W93",
+   "ctlKey": "W94"
+  }
+ },
+ {
+  "name": "add_metric_filter_slider",
+  "js": "addMetricFilter",
+  "opts": {
+   "metricId": "PR",
+   "name": "Profit Ratio"
+  }
+ },
+ {
+  "name": "add_metric_filter_between",
+  "js": "addMetricFilter",
+  "opts": {
+   "metricId": "PR",
+   "name": "Profit Ratio",
+   "style": "qualification",
+   "condition": {
+    "op": "between",
+    "value": [
+     -0.5,
+     0.5
+    ]
+   },
+   "order": 1
+  }
+ },
+ {
+  "name": "add_metric_filter_rank",
+  "js": "addMetricFilter",
+  "opts": {
+   "metricId": "PR",
+   "name": "Top",
+   "condition": {
+    "rank": "highest%",
+    "value": 25
+   }
+  }
+ },
+ {
+  "name": "add_metric_filter_exclude",
+  "js": "addMetricFilter",
+  "opts": {
+   "metricId": "PR",
+   "name": "Sales",
+   "condition": {
+    "op": ">=",
+    "value": 100
+   },
+   "include": false
+  }
+ },
+ {
+  "name": "add_metric_filter_bad_op",
+  "js": "addMetricFilter",
+  "opts": {
+   "metricId": "PR",
+   "name": "Sales",
+   "condition": {
+    "op": "~",
+    "value": 1
+   }
+  }
+ }
+]

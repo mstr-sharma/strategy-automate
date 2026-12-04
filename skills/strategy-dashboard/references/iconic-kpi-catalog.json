@@ -1,0 +1,390 @@
+{
+ "source": {
+  "dashboard": "KPI Disscovery",
+  "id": "<id-41>",
+  "project": "<id-5> (Shared Studio)",
+  "page": "K53 Page 1",
+  "dataset": "Freight Logistics",
+  "metric": "Delivery Cost (<id-42>)",
+  "trend": "Calendar Date (Month) (<id-43>)",
+  "visualizationType": "image_enhanced_kpi",
+  "style": "ImageEnhancedKPI",
+  "studied": "2026-11-23, read only (REST definition and getServerJSONResults on an instance that was never saved)"
+ },
+ "zones": {
+  "xAxis (3)": "metric",
+  "yAxis (4)": "trend attribute"
+ },
+ "cards": [
+  {
+   "key": "K52",
+   "properties": {
+    "showIcon": true,
+    "metricTooltipEnabled": true,
+    "trendShape": "area",
+    "secondaryMetricName": "",
+    "createdReferenceLines": {},
+    "referenceLineConstantValue": "",
+    "referenceLineLabel": "",
+    "trendIndicatorEnabled": true,
+    "trendIndicatorValueType": "percentValue",
+    "trendFillOpacity": "40",
+    "showMetricName": true
+   },
+   "widgetStrings": null,
+   "metricWidgetStrings": null,
+   "iconFormatConfig": {
+    "searchIcon": "/images/material-symbols/400/rounded/delivery_truck_speed-fill.svg"
+   },
+   "containerBorder": "1pt dashed #db6657"
+  },
+  {
+   "key": "W62",
+   "properties": {
+    "showIcon": true,
+    "metricTooltipEnabled": false,
+    "trendShape": "bar",
+    "secondaryMetricName": "",
+    "createdReferenceLines": {},
+    "referenceLineConstantValue": "",
+    "referenceLineLabel": "",
+    "trendIndicatorEnabled": true,
+    "trendIndicatorValueType": "percentValue",
+    "trendFillOpacity": 40,
+    "showMetricName": null
+   },
+   "widgetStrings": null,
+   "metricWidgetStrings": null,
+   "iconFormatConfig": {
+    "searchIcon": "/images/material-symbols/400/rounded/delivery_truck_speed-fill.svg"
+   },
+   "containerBorder": null
+  },
+  {
+   "key": "W65",
+   "properties": {
+    "showIcon": false,
+    "metricTooltipEnabled": true,
+    "trendShape": "line",
+    "secondaryMetricName": "Previous Month",
+    "createdReferenceLines": {
+     "<id-42>": {
+      "value": "1000000",
+      "label": "Target",
+      "font": {
+       "fontFamily": "Open Sans",
+       "style": [
+        false,
+        false,
+        false,
+        false
+       ],
+       "size": 9,
+       "color": "#35383A"
+      },
+      "line": {
+       "shape": "1pt dashed",
+       "color": "#35383A"
+      }
+     }
+    },
+    "referenceLineConstantValue": "1000000",
+    "referenceLineLabel": "Target",
+    "trendIndicatorEnabled": false,
+    "trendIndicatorValueType": "percentValue",
+    "trendFillOpacity": 100,
+    "showMetricName": null
+   },
+   "widgetStrings": {
+    "previousValueLabel": "Previous Month"
+   },
+   "metricWidgetStrings": {
+    "referenceLineLabel": "Target"
+   },
+   "iconFormatConfig": {
+    "searchIcon": "/images/material-symbols/400/rounded/delivery_truck_speed-fill.svg"
+   },
+   "containerBorder": null
+  },
+  {
+   "key": "W69",
+   "properties": {
+    "showIcon": false,
+    "metricTooltipEnabled": false,
+    "trendShape": "none",
+    "secondaryMetricName": "Prior Month",
+    "createdReferenceLines": {},
+    "referenceLineConstantValue": "",
+    "referenceLineLabel": "",
+    "trendIndicatorEnabled": true,
+    "trendIndicatorValueType": "numericValue",
+    "trendFillOpacity": 40,
+    "showMetricName": null
+   },
+   "widgetStrings": {
+    "previousValueLabel": "Prior Month"
+   },
+   "metricWidgetStrings": null,
+   "iconFormatConfig": {
+    "searchIcon": "/images/material-symbols/400/rounded/delivery_truck_speed-fill.svg"
+   },
+   "containerBorder": "1pt solid #000"
+  }
+ ],
+ "sharedProperties": {
+  "activeCardIndex": 1,
+  "allFontOptions": {
+   "fontColor": "INDETERMINATE",
+   "fontFamily": "Open Sans",
+   "fontSize": "",
+   "fontSteps": 0,
+   "fontStyle": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "areaFillColor": "AUTO",
+  "areaFillColorWithNoTrend": "AUTO",
+  "areaFillColorWithTrend": "AUTO",
+  "areaFillOpacity": 10,
+  "axisScale": "global",
+  "axisScaleComparison": "global",
+  "backgroundShapeAreaSection": null,
+  "browse": null,
+  "cardAlignment": "left",
+  "cardPadding": 8,
+  "cardPaddingSection": null,
+  "cardStyle": 0,
+  "colorThresholdsSection": {
+   "thresholds": []
+  },
+  "comparisonIndicatorEnabled": true,
+  "comparisonIndicatorEnabledLabel": "",
+  "dataRetrievalPausedMessage": null,
+  "dossierFont": "Open Sans",
+  "editUrl": null,
+  "emptyVizWarningMessage": null,
+  "entireKPIChartSection": null,
+  "fontColor": "#35383A",
+  "fontFamily": "Open Sans",
+  "fontSize": "",
+  "fontSteps": 0,
+  "fontStyle": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "gallery": null,
+  "gridColumnCount": 4,
+  "gridFixCardHeight": null,
+  "gridFixCardHeightEnabled": false,
+  "gridLayoutProperties": null,
+  "hideableSectionDescription": null,
+  "hideableSectionImage": null,
+  "hideableSectionLayout": null,
+  "hideableSectionReferenceLines": null,
+  "hideableSectionTemplate": null,
+  "hideableSectionTrendShape": null,
+  "iconShapeEnabled": true,
+  "iconShapeRadius": 50,
+  "imageName": "",
+  "imageSrc": "",
+  "imgFillColor": "AUTO",
+  "imgFillOpacity": 100,
+  "imgShapeFillColor": "AUTO",
+  "imgShapeFillOpacity": 100,
+  "indicatorFontOptions": {
+   "fontFamily": "Open Sans",
+   "fontSize": "",
+   "fontSteps": 0,
+   "fontStyle": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "labelFontOptions": {
+   "fontColor": "#35383A",
+   "fontFamily": "Open Sans",
+   "fontSize": "",
+   "fontSteps": 0,
+   "fontStyle": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "fontWeight": 500
+  },
+  "layoutType": 0,
+  "primaryValueFontOptions": {
+   "fontColor": "#35383A",
+   "fontFamily": "Open Sans",
+   "fontSize": "",
+   "fontSteps": 0,
+   "fontStyle": [
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  "referenceLineConstantValueWarning": null,
+  "referenceLinesSection": null,
+  "searchIcon": null,
+  "secondaryMetricNameLabel": null,
+  "secondaryMetricNameLabelComparison": null,
+  "secondaryValueFontOptions": {
+   "fontColor": "#727679",
+   "fontFamily": "Open Sans",
+   "fontSize": "",
+   "fontSteps": 0,
+   "fontStyle": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "secondaryValueLayout": null,
+  "selectedCardAppearance": null,
+  "selectedCardImage": null,
+  "selectedReferenceLine": "",
+  "selectedReferenceLineColor": "#4D4D4D",
+  "selectedReferenceLineFontColor": "#35383A",
+  "selectedReferenceLineFontName": "Open Sans",
+  "selectedReferenceLineFontSize": 9,
+  "selectedReferenceLineFontStyle": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "selectedReferenceLineShape": "1pt dashed",
+  "selectedReferenceLineTextAndForm": "",
+  "shapeSection": null,
+  "shapeType": 0,
+  "stackedAutoPlay": true,
+  "stackedLayoutProperties": null,
+  "supportingMultipleCards": true,
+  "textAndFormDropdownWithReferenceLines": 0,
+  "textAndFormDropdownWithoutReferenceLines": 0,
+  "textContentType": "all",
+  "textContentTypeComparison": "all",
+  "textSizeType": 0,
+  "trendConstantBackgroundColor": "#575A5D",
+  "trendDecreaseBackgroundColor": "#D9232E",
+  "trendDecreaseBackgroundColorLabel": null,
+  "trendFillColor": "AUTO",
+  "trendIncreaseBackgroundColor": "#20A76C",
+  "trendIncreaseBackgroundColorLabel": null,
+  "trendIndicatorEnabledLabel": "",
+  "trendIndicatorLayout": null,
+  "trendIndicatorShape": "arrow",
+  "trendIndicatorShapeLayout": "",
+  "vizFirstTabSection": null,
+  "vizPaletteColors": null,
+  "vizPaletteId": null,
+  "vizSecondTabSection": null
+ },
+ "verified": {
+  "dashboard": "SDC iconic KPI test",
+  "id": "<id-44>",
+  "project": "<id-45> (Showcase)",
+  "spec": "examples/iconic-kpi-test.json",
+  "date": "2026-11-23",
+  "result": "every option rendered as sent and read back exactly; icons pinned with imageSrc; label via properties alone works (props_only card)"
+ },
+ "kpiStrip": {
+  "source": {
+   "page": "W89 Page 2",
+   "visualization": "W94",
+   "metrics": [
+    "Delivery Cost",
+    "Customer Rating",
+    "Failed Stops",
+    "Minutes Late",
+    "Planned Route Miles"
+   ],
+   "container": "1914 x 195 px, radius 8"
+  },
+  "properties": {
+   "textContentType": "label",
+   "layoutType": 0,
+   "gridColumnCount": "5",
+   "gridFixCardHeight": 396,
+   "gridFixCardHeightEnabled": false,
+   "cardAlignment": "middle",
+   "showIcon": false,
+   "metricTooltipEnabled": false,
+   "areaFillColor": "AUTO",
+   "areaFillOpacity": 10,
+   "trendShape": "area"
+  },
+  "cardFormatConfig": {
+   "Delivery Cost": {
+    "areaFillColor": "#ABABAB",
+    "areaFillOpacity": "100"
+   },
+   "others": "Auto (no areaFillColor): palette color at 10%"
+  },
+  "enums": {
+   "layoutType": {
+    "grid": 0,
+    "stacked": 1,
+    "horizontal": 2,
+    "vertical": 3
+   },
+   "textContentType": [
+    "all",
+    "label",
+    "primaryValue",
+    "secondaryValue",
+    "indicator"
+   ],
+   "cardAlignment": [
+    "left",
+    "middle",
+    "right"
+   ]
+  },
+  "verified": {
+   "dashboard": "SDC KPI strip test",
+   "id": "<id-46>",
+   "spec": "examples/kpi-strip-test.json",
+   "date": "2026-11-23"
+  }
+ },
+ "kpiWithNotes": {
+  "source": {
+   "page": "W101 Page 3",
+   "kpi": "W102 (On Time Stops, Units, Order Value; grid; no trend; no icon; no tooltip; areaFillColor #EBEBEB at 100)",
+   "kpiBox": "top 57px left 0 width 1914px height 137px (7.05% / 17.2% of the page height)",
+   "texts": [
+    {
+     "key": "W106",
+     "value": "On Time % {[On Time %]}  with a Target of {[On-Time Target]}",
+     "box": "top 160px left 0 width 600px height 21px",
+     "font": "9pt Open Sans #35383a, centered"
+    },
+    {
+     "key": "W104",
+     "value": "Average Order Value {[Average Item Value]} ",
+     "box": "top 160px left 1392px width 395px height 21px",
+     "font": "9pt Open Sans #35383a, centered"
+    }
+   ]
+  },
+  "noteBox": "card x, card y + 74% of card height, card width, 26% of card height",
+  "verified": {
+   "dashboard": "SDC KPI notes test",
+   "id": "<id-47>",
+   "spec": "examples/kpi-notes-test.json",
+   "date": "2026-11-23"
+  }
+ }
+}

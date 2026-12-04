@@ -46,6 +46,7 @@ strategy-automate/
 │   ├── strategy-admin/SKILL.md           # users, groups, security roles, privileges, SCIM, tenants, settings
 │   ├── strategy-distribution/SKILL.md    # subscriptions, schedules, events, contacts, history list
 │   ├── strategy-content/SKILL.md         # reports, dashboards, documents, objects, search, cubes, datasets
+│   ├── strategy-dashboard/        # build dashboards from a JSON spec or screenshot: dashboard.py, catalogs, examples
 │   ├── strategy-migration/SKILL.md       # packages, migrations, project duplication, Git
 │   ├── strategy-ops/SKILL.md             # monitors, jobs, caches, connections, telemetry, server scripts
 │   ├── strategy-ai/SKILL.md              # agents, bots, questions, MCP readiness
