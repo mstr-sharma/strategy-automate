@@ -26,6 +26,12 @@ Body (partial; the server keeps every field you omit):
 - A column stored as 0–100 must not use category 4, which multiplies by 100 (94.44 → "9444%"). Use Fixed with a literal suffix: `#,##0.0"%"` (preset `percent_0_100`).
 - `metricFormatType: "reserved"` was sent in May 2026 runs because a format PATCH seemed to no-op without it. The September 2026 runs patched formats without it and the change rendered. Add it only if a format PATCH reads back unchanged.
 - Function and format edits apply at query time. No republish is needed (`reference_mosaic_publish_path.md`).
+- **Data type** (verified live 2026-12-01, both ways on a scratch copy): PATCH `{"fact": {<the fact as read with
+  `?showExpressionAs=tokens`>, "dataType": {...}}}`. Read without tokens, the fact's expressions are text and
+  the PATCH fails `8004ccde` ("The tree or token is required for expression"). Studio's "Double" is stored as
+  `{"type": "float", "precision": 0, "scale": 0}`, "Big Integer" as `{"type": "int64", "precision": 8,
+  "scale": 0}`. The connector read the new type after a re-certify with no republish: an Avg of whole numbers
+  typed int64 summed to 136,916, as float to 136,916.185. `patch-fact-metrics` spec: `"data_type": "float"`.
 
 ## Picking `function`
 
@@ -38,6 +44,28 @@ Body (partial; the server keeps every field you omit):
 | `median`, `stdev`, `var`, … | Statistical; rare in operational models. |
 
 **Semi-additive trap.** `last` is correct across time but wrong at an all-products rollup: it picks one cell's value instead of summing. If consumers slice freely, keep the base at `sum` and add a level-metric sibling `Sum(<measure>) {~, Last(<snapshot date>)}` (`reference_mosaic_derived_metrics.md`). Use base `last` only when every report slices by the natural grain.
+
+## Semi-additive rules on periodic-snapshot facts (verified 2026-10-30/31)
+
+The `function` above is one control; the other is a `dimty` attribute unit on the period attribute with
+`aggregation: first_in_fact | last_in_fact | first_in_relationship | last_in_relationship` (the only values a
+fact-metric attribute unit accepts — `reference_strategy_error_codes.md`, `8004d716`). On a snapshot fact
+(one row per entity per period, rows repeated after the entity exits):
+
+- **Republish needed.** A dimty change on a fact metric reached the data only after a republish; function
+  and format changes did not need one.
+- **"First"/"last" resolve per report group, among the rows that qualify** — not per entity, and not over
+  the whole calendar. Taking an entity-level constant (an original amount) with `first_in_fact` is right by
+  pool or by period, but wrong for any grouping that mixes pools starting in different periods: only the
+  entities present in the group's earliest period are counted (one production model understated a segment's
+  original balance by about half). Use the once-per-entity derived metric
+  `Sum(Max([M]){~+,[Entity]+}){~+}` instead (`reference_mosaic_derived_metrics.md` §0d rule 1), and keep the
+  fact metric as a renamed `(raw)` input with a description that says where it is valid.
+- **`last_in_fact` works for amounts that persist** after the event (exit balances, loss components) because
+  every entity still has a row in the last period. It is not a "latest period overall" rule; on in-memory models
+  `last_in_relationship` behaved the same even with a separate period lookup table (§0d rule 9).
+- **Embedded filters drop these rules** when the fact metric is used inside a conditional metric — put the
+  unit on the conditional metric (§0d rule 4).
 
 ## One-changeset bulk protocol
 

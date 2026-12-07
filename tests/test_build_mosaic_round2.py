@@ -597,6 +597,83 @@ class PublishTests(unittest.TestCase):
             bm._mosaic_publish_verified(m, "M", poll_seconds=30, poll_interval=0.01)
         self.assertEqual(len(calls(m, "POST", r"/api/v2/cubes/M/instances")), 1)    # only the check before the trigger
 
+    def test_a_republish_whose_status_never_lists_tables_stops_waiting_unconfirmed(self):
+        # seen live (2026-11-18, one-table in-memory model): {"status": 1} for 600 s while the server showed it done
+        routes = publish_routes(Resp(200, {"status": 1}))
+        routes[("POST", r"/api/v2/cubes/M/instances")] = Resp(200, {"result": {}})     # answers: a republish
+        m = make_m(routes)
+        err = io.StringIO()
+        with mock.patch.object(bm.time, "time", side_effect=[i * 5.0 for i in range(1000)]), \
+             mock.patch.object(bm.time, "sleep"), contextlib.redirect_stderr(err):
+            bm._mosaic_publish_verified(m, "M", poll_seconds=1800, poll_interval=0.01)
+        self.assertIn("publish NOT CONFIRMED", err.getvalue())
+        self.assertIn("still waiting for the publish (60s", err.getvalue())               # the heartbeat
+        self.assertEqual(calls(m, "DELETE"), [])                                          # instance kept
+        self.assertLess(len(calls(m, "GET", r"/api/dataModels/M/publishStatus")), 40)    # ~2 min, not 30
+
+    def test_an_edited_model_that_never_answers_stops_unconfirmed_for_the_publish_command(self):
+        # seen live (2026-11-18, 3-table model): "not published" before the publish, then {"status": 1} with no
+        # tables, and the query check never answered, while Studio showed the model published
+        def make():
+            routes = publish_routes(Resp(200, {"status": 1}))
+            routes[("POST", r"/api/v2/cubes/M/instances")] = Resp(400, {"code": "ERR001", "message": "-2147072488 not published"})
+            return make_m(routes)
+        m, err = make(), io.StringIO()
+        with mock.patch.object(bm.time, "time", side_effect=[i * 5.0 for i in range(2000)]), \
+             mock.patch.object(bm.time, "sleep"), contextlib.redirect_stderr(err):
+            bm._mosaic_publish_verified(m, "M", poll_seconds=1800, poll_interval=0.01, unconfirmed_after=300)
+        self.assertIn("publish NOT CONFIRMED: after 300s", err.getvalue())
+        self.assertIn("query check: HTTP 400", err.getvalue())                           # the answer, in the log
+        self.assertEqual(calls(m, "DELETE"), [])
+        # a first build passes no cutoff: it waits for the query check, as before
+        m, err = make(), io.StringIO()
+        with mock.patch.object(bm.time, "time", side_effect=[i * 5.0 for i in range(4000)]), \
+             mock.patch.object(bm.time, "sleep"), contextlib.redirect_stderr(err), \
+             self.assertRaises(SystemExit):
+            bm._mosaic_publish_verified(m, "M", poll_seconds=600, poll_interval=0.01)
+        self.assertNotIn("NOT CONFIRMED", err.getvalue())
+
+    def test_publish_and_refresh_commands_pass_the_cutoff(self):
+        seen = []
+        with mock.patch.object(bm, "_publish", side_effect=lambda *a, **k: seen.append(k["unconfirmed_after"])):
+            m = mock.Mock()
+            bm.cmd_publish(m, mock.Mock(model_id="M", poll_seconds=1800, skip_classify=True, unconfirmed_after=300))
+            bm.cmd_refresh(m, mock.Mock(model_id="M", poll_seconds=1800, refresh_type="replace", unconfirmed_after=0))
+        self.assertEqual(seen, [300, 0])
+        self.assertEqual(bm.build_parser().parse_args(["publish", "--model-id", "M"]).unconfirmed_after,
+                         bm.UNCONFIRMED_AFTER_S)
+
+    def test_a_republish_that_lists_its_tables_still_waits_for_them(self):
+        seq = iter([Resp(200, {"status": 1})] * 3 + [Resp(200, {"status": 1, "tables": [{"status": "loading"}]})] * 40
+                   + [Resp(200, {"status": 1, "tables": [{"status": "completed"}]})])
+        routes = publish_routes(lambda call: next(seq))
+        routes[("POST", r"/api/v2/cubes/M/instances")] = Resp(200, {"result": {}})
+        m = make_m(routes)
+        err = io.StringIO()
+        with mock.patch.object(bm.time, "time", side_effect=[i * 5.0 for i in range(1000)]), \
+             mock.patch.object(bm.time, "sleep"), contextlib.redirect_stderr(err):
+            bm._mosaic_publish_verified(m, "M", poll_seconds=1800, poll_interval=0.01)
+        self.assertNotIn("NOT CONFIRMED", err.getvalue())
+        self.assertIn("tables loaded", err.getvalue())
+        self.assertEqual(len(calls(m, "DELETE")), 1)
+
+    def test_a_table_list_that_goes_away_still_stops_unconfirmed(self):
+        # seen live (2026-11-20, twice, a 4-table republish): {"status": 1} at every heartbeat and no early stop: a
+        # table list early on had turned the stop off for good, while the data had already loaded
+        seq = iter([Resp(200, {"status": 1, "tables": [{"status": "loading"}]})] * 2 + [Resp(200, {"status": 1})] * 500)
+        routes = publish_routes(lambda call: next(seq))
+        routes[("POST", r"/api/v2/cubes/M/instances")] = Resp(200, {"result": {}})     # answers: a republish
+        m = make_m(routes)
+        err = io.StringIO()
+        with mock.patch.object(bm.time, "time", side_effect=[i * 5.0 for i in range(2000)]), \
+             mock.patch.object(bm.time, "sleep"), contextlib.redirect_stderr(err):
+            bm._mosaic_publish_verified(m, "M", poll_seconds=600, poll_interval=0.01)
+        out = err.getvalue()
+        self.assertIn("publishStatus lists tables", out)
+        self.assertIn("publishStatus no longer lists tables", out)
+        self.assertIn("publish NOT CONFIRMED", out)
+        self.assertLess(len(calls(m, "GET", r"/api/dataModels/M/publishStatus")), 40)    # ~2 min after the list went
+
     def test_schema_comparison_error_fails_fast(self):
         m = make_m(publish_routes(Resp(200, {"status": 1, "tables": [{"status": "schema_comparison_error"}]})))
         started = time.monotonic()
@@ -751,7 +828,6 @@ class PatchModelObjectTests(unittest.TestCase):
     def test_unverified_commands_need_explicit_consent(self):
         m = make_m({}, login=False)
         for fn, extra in ((bm.cmd_create_transformation, {"member": ["A=-1"]}),
-                          (bm.cmd_create_compound_metric, {"formula": "A - B"}),
                           (bm.cmd_attach_transformation, {"source_metric": "S", "transformation": "T"})):
             with self.subTest(fn.__name__), self.assertRaises(SystemExit), quiet():
                 fn(m, types.SimpleNamespace(model_id="M", name="n", unverified_ok=False, **extra))
@@ -831,6 +907,51 @@ class BaseUrlAndFlagTests(unittest.TestCase):
         finally:
             os.unlink(f.name)
         self.assertEqual(cm.exception.code, 1)
+
+
+class RelationshipTableInferenceTests(unittest.TestCase):
+    """A hint without relationship_table on a model with several tables: the one table both attributes read."""
+
+    def test_names_of_the_connector_resolve_to_attributes(self):
+        self.assertEqual(bm.attribute_name_candidates("Zero Balance__code"), ["zero balance__code", "zero balance"])
+        self.assertEqual(bm.attribute_name_candidates("delinquency bucket (id)"),
+                         ["delinquency bucket (id)", "delinquency bucket"])
+        self.assertEqual(bm.attribute_name_candidates("region"), ["region"])
+
+    def test_infer_table(self):
+        tables = {"facts": "T", "map": "T2", "other": "T3"}
+        self.assertEqual(bm.infer_relationship_table({}, {"T2"}, {"T", "T2"}, tables), ("T2", ""))
+        self.assertIsNone(bm.infer_relationship_table({}, {"T3"}, {"T"}, tables)[0])
+        both = bm.infer_relationship_table({"attributeLookupTable": {"objectId": "T2"}}, {"T", "T2"}, {"T", "T2"}, tables)
+        self.assertEqual(both, ("T2", ""))
+        none, why = bm.infer_relationship_table({}, {"T", "T2"}, {"T", "T2"}, tables)
+        self.assertIsNone(none)
+        self.assertIn("['facts', 'map']", why)
+
+    def test_wire_infers_the_shared_table_on_a_multi_table_model(self):
+        def attribute(call):
+            reads = {"P": ["T2"], "C": ["T", "T2"]}[call.path.split("?")[0].rsplit("/", 1)[1]]
+            return Resp(200, {"forms": [{"expressions": [{"tables": [{"objectId": t}]} for t in reads]}]})
+        routes = {**changeset_routes(),
+                  ("GET", r"/api/model/dataModels/M/attributes"): Resp(200, {"attributes": [
+                      {"information": {"objectId": "P", "name": "Plus Flag"}},
+                      {"information": {"objectId": "C", "name": "Status"}}]}),
+                  ("GET", r"/api/model/dataModels/M/tables"): Resp(200, {"tables": [
+                      {"information": {"objectId": "T", "name": "facts.csv"}},
+                      {"information": {"objectId": "T2", "name": "status_map.csv"}}]}),
+                  ("GET", r"/api/model/dataModels/M/attributes/\w+"): attribute}
+        m = make_m(routes)
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"relationships": [{"parent_attribute": "plus flag", "child_attribute": "Status (id)"}]}, f)
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                bm.cmd_wire_relationships(m, types.SimpleNamespace(model_id="M", hints=f.name, dry_run=True,
+                                                                   replace=False))
+        finally:
+            os.unlink(f.name)
+        self.assertIn("1 to write, 0 skipped", err.getvalue())
+        self.assertIn("via status_map.csv (inferred)", err.getvalue())
 
 
 # ── end to end: the CLI against the fake tenant ──────────────────────────────

@@ -30,6 +30,71 @@ Verified against a Strategy ONE Library Modeling Service in 2026. These rules ca
 - The outer `physicalTable.columns` list is a separate flat array with `{information:{name}, dataType, columnName}` — **no top-level `id`** — while the inner pipeline `rootTable.children[].columns` uses `{id, name, dataType, sourceDataType}`. Both the outer and the inner pipeline `columns` must be present.
 - When the pipeline shape misbehaves on a tenant, the fallback is the object form via clone-and-remap — see `reference_strategy_object_cloning.md`.
 
+## Adding a data-source table to an existing model (`add-source-table`; verified live 2026-11-20, probe 8)
+`build_mosaic.py add-source-table` adds a table from a data source to a published model as a lookup, with the
+shapes `build` uses: the pipeline table body (`_make_pipeline_table_body`), the key attribute's ID form given a
+`(table, column)` expression on it (`_add_table_expression_to_form`, read with `showExpressionAs=tokens`), and
+each new attribute created on the table, all in one changeset (a table no attribute reads can't be committed).
+The relationships (new attribute = parent, key = child, via the new table) go in a second changeset through
+`put_relationships_merged`. The only input it needs is the key attribute: the table joins it on its ID form
+(picked from the export; `--key-form` only checks it), the key column is the one named like the attribute, its
+ID form or the column the ID form reads (letters and digits compared; `--key-column` when none or several
+match), and every other column becomes an attribute named from the column (`--attribute COLUMN=NAME` picks
+and names them). The key column's type family (number, text, date) must match the ID form's (its `dataType`,
+else the column it reads on the model's tables), or it stops before any write; `--retype-key` types it like the
+ID form in the table body instead (`sourceDataType` kept). `--set-lookup` makes the table the key's lookup (`attributeLookupTable`, `autoDetectLookupTable: false`);
+the default keeps the current one. Republish and re-certify afterwards. Live (2026-11-20, a 907-key lookup
+added to a published 3-table model from the same Snowflake data source): both changesets committed; the key
+kept the fact table as its lookup; a REST republish alone loaded the rows (no Studio publish), though
+publishStatus never confirmed; the new attribute matched the source CSV for every key; fact rows unchanged; a
+64-bit integer key column joined the 32-bit integer ID form. The data source's table list (`list-tables`) was
+empty for that schema while the table could be read directly (`describe-table`): check with the direct read.
+
+## Changing a column's type in an existing model (verified 2026-10-30)
+`PATCH /api/model/dataModels/{mid}/tables/{tid}` with `{"physicalTable": ...}`, inside a changeset: set the new
+`dataType` (and `format`, e.g. `yyyyMM`, for a date read from integers) on the column in BOTH
+`physicalTable.columns` and the pipeline's `rootTable.children[].columns`; leave `sourceDataType` as it is.
+Trim every `information` block to `objectId`, `subType`, `name` before sending. The source is not reloaded:
+the new type applies at the next republish. In the verified run (13 columns: integer → text, integer →
+date, text → double) the service also updated the attribute forms and fact metrics that read those columns,
+so a second pass to align them found nothing to write. `build_mosaic.py set-column-types` does both steps.
+
+## Renames and descriptions (verified 2026-10-30/31)
+`PATCH /api/model/dataModels/{mid}/attributes/{id}` or `.../factMetrics/{id}` with `{"information": {"name",
+"description"}}` inside a changeset renames and/or describes; it takes effect on commit, with no republish.
+Seen again live (2026-11-16): 19 attribute and metric descriptions and the model description showed in the
+connector after a re-certify alone, so `plan` adds no republish for a phase whose only extra step is
+`rename_describe` (re-certify stays).
+Descriptions over 250 characters are refused. Derived metrics need a full-body PUT instead: read the
+metric with `?showExpressionAs=tokens` (otherwise the expression comes back as read-only text), change
+`information.description`, PUT the whole body back. Verified live (2026-11-14): only the description
+changed, the expression was unchanged, and `get_semantics` showed the new text at once, with no
+republish. The write still drops the model's certification (it left `get_models`, though queries still
+ran), so re-certify after it, as after any edit. `rename-describe` does this for `object_type: metric`. Certifying a model that is
+already certified answers HTTP 500 iServerCode -2147202272 ("already been certified"): `certify` treats
+it as done.
+`build_mosaic.py rename-describe` sends this shape.
+- A form has no description of its own: the connector shows the attribute's description on every form
+  (`<attribute>__<form>`, `<attribute> (<form>)`). Describe the attribute once, covering its forms.
+  `rename-describe` maps a form name to its attribute for a description and refuses to rename one.
+- Not yet confirmed: whether the connector's `get_semantics` shows a new description before the next
+  republish. Check it after applying; republish if the old text still shows, and record the result here.
+
+## Formula attributes (verified 2026-10-30/31)
+`POST /api/model/dataModels/{mid}/attributes` in a changeset, one ID form (system form id
+`45C11FA478E745FEA08D781CEA190FE5`, `category: ID`) whose expression is tokens, never text: `function`,
+`character` (operators, parentheses, commas), `column_reference` with the column's objectId, `integer`,
+then `end_of_text`. Include `keyForm`, `attributeLookupTable` and report/browse `displays`, or the commit
+is refused. The server infers the form's type from the column inside the formula, so `Year([a date])`
+comes back as a date unless `dataType` is set to integer. Confirmed: `AddMonths([PERIOD], -1)`,
+`Year([date])`, `MonthsBetween([a], [b])`. String literals and decimals are unconfirmed. `Sign` does not exist
+(refused with `8004cd15`, "Searching for 'Sign' resulted in no matches", 2026-11-09): the tenant resolves each
+function by name when the request is applied, inside the changeset, which is discarded on refusal.
+`Case([<an amount column>] > 0, 1, 0)` typed integer was accepted (2026-11-09) and, after the republish,
+flags exactly the rows with a positive amount (rows flagged 1 = rows with the amount > 0): `Case` and
+the `>` comparison work in formula attributes.
+`build_mosaic.py create-formula-attribute` sends this shape.
+
 ## Column objectIds (the #1 trap)
 - After `POST .../tables`, column objectIds are **visible inside the changeset** but are **ephemeral until commit**. A subsequent attribute/metric that references those IDs in the same uncommitted changeset will fail at commit with `Object with ID '...' and type 26 (Column) is not found in metadata`.
 - Safe ordering: **commit tables first**, then re-`GET /api/model/dataModels/{mid}/tables/{tid}?showColumns=true` to capture the post-commit column objectIds, then open a new changeset for attributes/metrics.
@@ -67,6 +132,16 @@ Verified against a Strategy ONE Library Modeling Service in 2026. These rules ca
 ## Hierarchies endpoint absent on some Library builds
 - `POST /api/model/dataModels/{id}/hierarchies` AND `…/userHierarchies` → 404 `8004cc04` on a Strategy ONE Cloud tenant (2026-06-11). Auto-hierarchy drill objects cannot be created via REST there; relationships alone still drive drill. `cmd_build` logs a WARN and continues — treat the WARN as expected on this build family.
 
+## Time attributes (smartAttributes)
+
+- Studio's time attributes ('<date> (Month)', or a bare 'Month') are `smartAttributes` of their date attribute in the
+  export, not top-level attributes. `PUT .../attributes/<date attribute>/smartAttributes` replaces the whole set
+  (`add-time-attributes`).
+- A time attribute's description: `PATCH /api/model/dataModels/<model>/attributes/<time attribute id>` with
+  `{"information": {"description": "..."}}` in a changeset. HTTP 200, read back in the export, and the connector
+  showed it on all three form columns (`__id`, `__start`, `__desc`) right after commit + certify, no republish
+  (verified 2026-11-18, scratch model). Renaming one this way is not tried.
+
 ## Fact metrics (custom formulas)
 - `POST /api/model/dataModels/{id}/factMetrics` with `text`-only expression is rejected. Provide tokens:
   ```json
@@ -85,6 +160,10 @@ Verified against a Strategy ONE Library Modeling Service in 2026. These rules ca
   }, "tables":[{"objectId":"<od logical table id>","subType":"logical_table","name":"ORDER_DETAIL"}]}]
   ```
 - Operators (`* + - / ( )`) are `character` tokens — NOT `operator`, `metric_reference`, or `object_reference`, all of which were tried and rejected. This is what makes a "derived calculation" (fact metric with an inline formula) finally commit. Functions (`Sum`, `Concat`, `ApplySimple`) are `function` tokens with `target.subType:"function"` and the well-known function objectId. Use `showExpressionAs=tokens` on a working metric to see the exact shape before inventing one.
+- A fact metric over one existing column (`add-column-fact-metric`): the same POST with tokens
+  `[column_reference with target, end_of_text]`, no `text`. Verified 2026-11-18 on an in-memory model, on a column an
+  attribute and another fact metric already read: created in one changeset, the read-back shows the function and
+  column, and after the REST publish alone the metric read right through the connector.
 
 ## Relationships
 - `PUT /api/model/dataModels/{id}/attributes/{childId}/relationships?changesetId=<cs>` (or via header `X-MSTR-MS-Changeset`). Body is the full list, not a delta.
@@ -132,3 +211,79 @@ Always tell the helper how to sign in per tenant: `MSTR_AUTH_METHOD` (`sso` for 
 
 ## Session cap
 - Canonical coverage: `feedback_build_mosaic_session_leak.md` — symptom (`500 Maximum number of interactive session per user for project exceeded …`, `8004cb0a` / iServerCode `-2147072486`), the one-session-per-pipeline rule (one process or `MSTR_REUSE_SESSION=1`), try/finally `m.logout()`, and recovery. (Earlier guidance here to wait 5–10 min after capping is superseded: iServer reaps project-interactive sessions on a ~30-min idle timer — budget the full 30 minutes and do not paper over with retries.)
+
+## Dates stored as numbers, and time attributes (from a Studio-built model export, 2026-11-12)
+- A yyyyMM integer column typed as a date in Studio is stored as `dataType: {type: date, precision: 0,
+  scale: 0}` plus `format: "yyyyMM"` on the physical column AND on the pipeline column; `sourceDataType`
+  stays integer. The attribute form gets `dataType: date`, `displayFormat: "date"`, `semanticRole: "date"`
+  (an integer yyyyMM form had `"month"`), and the attribute a display format (`format.values`:
+  `number_category` "7", `number_format` "yyyyMM"). `set-column-types ... date yyyyMM` writes the column and
+  form shape; the attribute display format is not written (not needed for the connector).
+- A **date** base takes time attributes (timestamp is not required): `smartAttributes` on the attribute,
+  `smartAttributeType` `day_interval`, `week_interval`, `month_interval`, `quarter_interval`,
+  `year_interval`, each with forms ID (integer), Start (timestamp) and DESC (text). On the connector:
+  `<date> (month)__id` = 202201 (the yyyyMM value), `__start`, `__desc` = "2022-01"; quarter id 202201 for
+  2022-Q1, desc "2022-Q1"; year id 2022. Grouping by them aggregates correctly (unlike GROUP BY an
+  expression of the number). No 15-minute interval appears for a date base.
+- Write: `PUT /api/model/dataModels/{id}/attributes/{attributeId}/smartAttributes` in a changeset, body
+  `{"smartAttributes": [{"subType": "attribute_smart", "name": "<attribute> (Month)", "objectId"?: <existing>, "definition":
+  {"smartAttributeType": "month_interval", "parameters": [], "ascending": true}}]}`. It replaces the whole
+  set: send existing ones with their objectId. Each entry needs a `name` (refused without:
+  8004c901 "Json input missing the following field: name"); Studio's are "<attribute> (Year)".
+  `build_mosaic.py add-time-attributes` does this. **Verified live 2026-11-12** on a scratch model:
+  `set-column-types ... date yyyyMM` on an integer yyyyMM column, republish, `add-time-attributes
+  --intervals year,quarter,month`, republish, certify. The connector showed the column as a date,
+  `(month)__id` = the old integer, quarters grouping 3 months, and a yyyyMM filter on `(month)__id` working.
+- After a conversion, a description that says how the value was stored ("stored as YYYYMM integer") is
+  wrong: change it in the same finding (`rename_describe`).
+- **Tables with a wrangle step (seen live 2026-11-14).** That verification was on a `root(source)` table.
+  A source rebuild with a find-and-replace (or any wrangle operation) makes the pipeline
+  `root(wrangle(source))`, and many lookup tables already are. Studio writes a type change on the
+  **source** node (its "data source definition") and lets it carry up; a type written on the wrangle node
+  only made the publish fail ("Metric Data Redundancy Reduction Process Failed") when the column was a
+  join key read in two tables, and was **discarded** by the next Studio edit of that table even where it
+  published. `set-column-types` now writes every node down to and including the source node, matching the
+  column by its pipeline id, leaves a column a wrangle operation produces at that node's type (it writes
+  the source only and says "check by hand"), leaves `sourceDataType`/`sparkDataType` alone, and patches the
+  table and its joined tables in one changeset. The same writes made Strategy re-choose the lookup table of
+  11 attributes (`autoDetectLookupTable`), so the plan wraps each type change with an export before and
+  after and `relationship-diff --stop-on-lookup-change`.
+- Strategy can also mark relationships `relationshipStatus: invalid` (seen: a time-varying attribute such
+  as a period or a status declared as a parent of the entity); `join-paths` with the export reports them
+  as one finding that proposes `remove_relationships` (`build_mosaic.py remove-relationships`: each child's
+  list PUT back without them). Not yet run live by the command. Removing one by hand (period → entity,
+  2026-11-15) did **not** fix the "Metric Data Redundancy Reduction" publish failure: an invalid
+  relationship is a modelling defect, but the publish failure was the source/wrangle type mismatch above.
+- **A Studio data source edit discards wrangle-only types (seen 2026-11-15).** Proceeding through a table's
+  data source definition in Studio rebuilds the wrangle node from the source node: every type written only
+  on the wrangle node is lost, with no warning, and the column's pipeline id changes. One edit wiped 15
+  type changes (decimals and dates). After any Studio edit of a table, re-read its types from an export
+  before trusting an earlier phase, and never match a column by a pipeline id saved before the edit.
+- **Studio's unlink and re-link of an attribute drops its relationships (seen 2026-11-15).** Relinking an
+  attribute dropped two relationships it took part in (a latest-period flag → period, period → month).
+  Nothing errors: a `WHERE` filter on the orphaned attribute is then ignored (the query returned every
+  fact row instead of the filtered count), and a metric scoped to the latest period, grouped by another
+  attribute, over-counts. `join-paths` (filter test) and `relationship-diff` catch it; check both after
+  any Studio relink.
+- **Strategy moves lookup tables on its own (seen 2026-11-14/15).** Attributes with
+  `autoDetectLookupTable: true` get a new lookup table when the columns they read change type (11
+  attributes at once, e.g. a period moved to a month mapping file). `relationship-diff
+  --stop-on-lookup-change` stops the plan when it happens.
+- "Already set" means the table's column and every pipeline node down to the source have the type: a
+  find-and-replace can make the table's column text while the source stays a number.
+- Studio gave a converted yyyyMM date attribute the form role `month` in one case and `date` in another
+  (2026-11-12 export); after a Studio edit it set `month` on a yyyyMM column (2026-11-15).
+  `set-column-types` now takes the role from the date format (`yyyyMM` → month, `yyyy` → year, a `Q`
+  format → quarter, a day format → date) and keeps a role that is already finer than `date`. Not known to
+  matter for the connector; `yyyy` and `yyyyQ` are not yet checked against Studio.
+
+
+## File tables: the import settings decide how a reload splits (verified live, 2026-11-13)
+
+- A file table's import settings are in the model export under the pipeline's `importSource.dataOptions`:
+  separator, quote character, header row, encoding.
+- With no quote character (`quote = ""`), the loader splits on **every** separator, quotes included:
+  a reloaded file whose value was quoted to hide a comma loaded with its columns shifted. Verified by
+  loading such a file by hand. Write a reload file in the table's own format, keep the separator,
+  quotes and line breaks out of values, and give it exactly the table's columns (an extra column such as
+  `source` breaks a straight reload). `assess_model.py check-lookup` checks a file against these rules.

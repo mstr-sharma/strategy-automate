@@ -89,6 +89,10 @@ Observed on a Strategy ONE Cloud tenant (2026-06-11 capture): **`GET /api/cubes/
 
 A `202` from `/api/cubes` or `204` from `/publish` proves only that the job was queued — and **`publishStatus` itself can LIE**. Verified 2026-06-11 (Strategy ONE Cloud family): `publishStatus` polled with the same instance that fired the 3-step publish returned `status=1, tables:[]` continuously for 5 minutes — and 9 seconds after the last poll, a cube-execute probe returned 200 with the full 3000-row cube. The cube had materialized while `publishStatus` still reported "running, no tables". Treat `status=1/tables:[]` as "unknown", never as "stalled": interleave the cube-execute probe (`POST /api/v2/cubes/{id}/instances?limit=1` → 200 = done, `-2147072488` = not yet) into every publish poll loop, and let IT decide.
 
+**A republish has no such proof.** The model already answers with its old data, so the execute probe says nothing. Seen 2026-11-18 (a one-table in-memory scratch model, replace): `publishStatus` answered `{"status": 1}` (no `tables` key) for the full 600 s while the server showed the publish complete, and the new fact metric read right through the connector afterwards. `_mosaic_publish_verified` now prints a progress line every 60 s, and on a republish whose `publishStatus` never lists a table it stops after 120 s with "publish NOT CONFIRMED" (exit 0, instance kept so a running job isn't aborted); check the new data in the connector. A republish that lists its tables still waits for every table to complete. A real completion signal for this case (a cube last-update time, say) is not yet found.
+
+**An edited model can also stall the query check.** Seen 2026-11-18 on another tenant (a 3-table model after new fact metrics): the model said "not published" before the publish, so the cube-execute probe decided, and it never answered while `publishStatus` said `{"status": 1}` (no tables) for minutes and Studio already showed the model published; the user stopped it twice. The `publish` and `refresh` commands now stop such a wait after `--unconfirmed-after` (default 300 s) as "publish NOT CONFIRMED" (exit 0, instance kept), and every progress line shows the query check's last answer, so the next case records what the probe got back. A first build (`build`) passes no cutoff and waits as before. What the probe returned on that tenant is not yet known.
+
 ### Snowflake warehouse auto-resume makes publish look stalled
 
 Same observation set: publishes triggered against a COLD (auto-suspended) Snowflake warehouse showed nothing queryable for 10+ minutes (execute probe → `-2147072488` 12 minutes after a 202). After a connect_live query forced the warehouse to resume (~2-min first-query latency), a fresh trigger had the cube queryable within ~5 minutes. Publish jobs appear far more sensitive to warehouse-resume latency than interactive queries — they may sit invisible (`status=1, tables:[]`, no error) for the entire resume + queue window. Operational rules:
@@ -217,6 +221,19 @@ The fastest way to fix an already-built dirty-typed model is to clone a known-go
 - `/api/dataModels/{id}/publish` with per-table bodies → 204, followed by `publishStatus` returning `status=1 tables:[]` while a parallel `/api/cubes` publish completed. Conclusion: the Modeling-native publish accepts the request but queues it in a way the CubeServer may not always drain on this tenant family — the `/api/cubes` path is the reliable one here. Recheck on other iServer build families.
 
 (Raw reproduction, including model IDs and query text, lives under `captures/` on the run date. Link the capture from the follow-up ticket rather than re-embedding IDs here. The 2026-04-22 tenant-level QueryEngineServer stall narrative lives in `captures/2026-04-22-queryengine-publish-incident/README.md`.)
+
+## REST republish does not rebuild new attributes or relationships (observed 2026-11-15)
+
+After a phase that added relationships (wire-relationships), time attributes and column attributes, the documented
+3-step publish (16 tables, replace) reported every table `completed` at the first poll, and certify succeeded. The
+connector then listed the new objects but returned every new attribute blank (time attributes and column attributes)
+and still ignored filters that the new relationships should have fixed. A publish from the Studio UI (no re-certify)
+fixed all of it. Together with the 2026-09-22 observation below (REST trigger a no-op when no table or column
+changed), the rule: **after model-level changes (attributes, time attributes, relationships), publish from Studio.**
+`plan` adds that as a confirmed manual step after the REST republish, also after a `patch_model_object` on an
+attribute or a table (assumed to behave like the other attribute changes, not yet verified; 2026-11-16); `publish`
+warns when every table says completed at the first poll. What Studio sends today is not captured: capture its request (browser network panel)
+the next time it is needed, to replace the manual step.
 
 ## Republish completion proof (observed 2026-09-17)
 
