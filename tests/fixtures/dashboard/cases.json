@@ -566,7 +566,7 @@
      "header": 2
     },
     {
-     "text": "Clarity – for every “decision”, 100% ✓",
+     "text": "Clarity \u2013 for every \u201cdecision\u201d, 100% \u2713",
      "italic": true,
      "underline": true,
      "strike": true
@@ -1722,5 +1722,240 @@
     "value": 1
    }
   }
+ },
+ {
+  "name": "insert_heatmap",
+  "js": "insertHeatmap",
+  "opts": {
+   "newKey": "W70",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "grouping": [
+    "A1",
+    "A2"
+   ],
+   "colorBy": "M1",
+   "sizeBy": "M2",
+   "props": {
+    "lb": "Proportional"
+   }
+  }
+ },
+ {
+  "name": "insert_heatmap_no_bands",
+  "js": "insertHeatmap",
+  "opts": {
+   "newKey": "W71",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "grouping": [
+    "A1"
+   ],
+   "colorBy": "M1",
+   "bands": []
+  }
+ },
+ {
+  "name": "insert_heatmap_brand_bands",
+  "js": "insertHeatmap",
+  "opts": {
+   "newKey": "W72",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "grouping": [
+    "A1"
+   ],
+   "colorBy": "M1",
+   "sizeBy": "M1",
+   "bands": [
+    "#E6F4F3",
+    "#00A99D",
+    "#0A5FB4"
+   ]
+  }
+ },
+ {
+  "name": "insert_sankey",
+  "js": "insertSankey",
+  "opts": {
+   "newKey": "W73",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "levels": [
+    "A1",
+    "A2",
+    "A3"
+   ],
+   "metric": "M1",
+   "tooltip": [
+    "M2"
+   ],
+   "props": {
+    "nodeWidthAllValue": 40,
+    "showLabelOnNode": true,
+    "linkColor": {
+     "value": "#00A99D"
+    }
+   }
+  }
+ },
+ {
+  "name": "insert_sankey_one_level",
+  "js": "insertSankey",
+  "opts": {
+   "newKey": "W74",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "levels": [
+    "A1"
+   ],
+   "metric": "M1"
+  }
+ },
+ {
+  "name": "insert_line_share_axis",
+  "js": "insertLine",
+  "opts": {
+   "newKey": "W75",
+   "layout": {
+    "t": "b"
+   },
+   "datasetId": "DS1",
+   "x": "A1",
+   "metrics": [
+    "M1",
+    "M2"
+   ],
+   "shareAxis": true
+  }
+ },
+ {
+  "name": "create_time_attributes_quarter",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A9",
+    "name": "Allowance Date",
+    "formId": "F9",
+    "formName": "ID"
+   },
+   [
+    "Quarter"
+   ]
+  ]
+ },
+ {
+  "name": "create_time_attributes_month",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A9",
+    "name": "Allowance Date",
+    "formId": "F9",
+    "formName": "ID"
+   },
+   [
+    "Month"
+   ]
+  ]
+ },
+ {
+  "name": "create_time_attributes_day_of_week",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A9",
+    "name": "Allowance Date",
+    "formId": "F9",
+    "formName": "ID"
+   },
+   [
+    "Day of Week"
+   ]
+  ]
+ },
+ {
+  "name": "create_time_attributes_quarter_of_year",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A9",
+    "name": "Allowance Date",
+    "formId": "F9",
+    "formName": "ID"
+   },
+   [
+    "Quarter of Year"
+   ]
+  ]
+ },
+ {
+  "name": "create_time_attributes_week",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A9",
+    "name": "Allowance Date",
+    "formId": "F9",
+    "formName": "ID"
+   },
+   [
+    "Week"
+   ]
+  ]
+ },
+ {
+  "name": "create_time_attributes_year",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A9",
+    "name": "Allowance Date",
+    "formId": "F9",
+    "formName": "ID"
+   },
+   [
+    "Year"
+   ]
+  ]
+ },
+ {
+  "name": "create_time_attributes_no_form",
+  "js": "createTimeAttributes",
+  "args": [
+   "DS1",
+   {
+    "id": "A8",
+    "name": "Paid <Date> & \"Co\""
+   },
+   [
+    "Month"
+   ]
+  ]
+ },
+ {
+  "name": "rename_dataset_attribute",
+  "js": "renameDatasetAttribute",
+  "args": [
+   "DS1",
+   "A7",
+   "Allowance Quarter"
+  ]
  }
 ]

@@ -1307,14 +1307,16 @@ function client(token, projectId) {
       // (2+ make one line each, colored by Metric Names); breakBy: an attribute for one line per element. color: one line's
       // color; markers: show point markers; dataLabels: value labels on the points. The _tmsp keys are written as the editor does.
       async insertLine({ newKey, pageKey = 'K53', protoKey = 'K51', layout, datasetId, x, metrics, metric, breakBy, style = 'curved', smoothness = 0.3,
-        color, markers = false, dataLabels = false, props = {} }) {
+        color, markers = false, dataLabels = false, props = {}, shareAxis = false }) {
         const mets = metrics || [metric];
         await s.insertChart({ newKey, vis: VIS.line, pageKey, protoKey, layout });
         await s.fillZones(newKey, datasetId, [
           ...[].concat(x).map((id, i) => ({ zoneId: ZONE.xAxis, unitId: id, unitType: 12, unitPos: i + 1 })),
           ...mets.map((id, i) => ({ zoneId: ZONE.yAxis, unitId: id, unitType: 4, unitPos: i + 1 })),
           ...(breakBy ? [{ zoneId: ZONE.breakBy, unitId: breakBy, unitType: 12 }, { zoneId: ZONE.colorBy, unitId: breakBy, unitType: 12 }]
-            : mets.length > 1 ? [{ zoneId: ZONE.colorBy, unitId: '00000000000000000000000000000000', unitType: 4 }] : [])]);
+            : mets.length > 1 ? [{ zoneId: ZONE.colorBy, unitId: '00000000000000000000000000000000', unitType: 4 },
+              // shareAxis: one pane, one axis (Metric Names on Break By too, as for clustered bars)
+              ...(shareAxis ? [{ zoneId: ZONE.breakBy, unitId: '00000000000000000000000000000000', unitType: 4 }] : [])] : [])]);
         const t0 = Date.now(), curved = style === 'curved';
         const shp = [`'shpSmooth':${curved ? 1 : 0}`, `'shpSmooth_tmsp':${t0}`];
         if (curved) shp.push(`'shpSmoothStrength':${smoothness}`, `'shpSmoothStrength_tmsp':${t0}`);
@@ -1494,9 +1496,10 @@ function client(token, projectId) {
       },
 
       // AI narratives summarizing the given visualizations with an instruction (generated when the page renders).
-      async addNarratives({ newKey, pageKey = 'K53', protoKey = 'K51', layout, sources, instruction }) {
+      // hasFormatInstruction: the instruction asks for formatting (colors, bold); false renders plain text.
+      async addNarratives({ newKey, pageKey = 'K53', protoKey = 'K51', layout, sources, instruction, hasFormatInstruction = false }) {
         await s.insertCustomVis({ newKey, visName: 'AutoNarratives', pageKey, protoKey, layout });
-        const cfg = { instruction, hasFormatInstruction: false,
+        const cfg = { instruction, hasFormatInstruction: !!hasFormatInstruction,
           recommendations: sources.map((k) => ({ vizId: 'nk-re-' + k, skipCalculation: true, removeDataLimit: true, algorithms: {} })) };
         await s.edit([{ act: 'setProperty', nodeKey: newKey, prs: 'Visualization', pri: 17, v: JSON.stringify(cfg).replace(/"/g, '&quot;') },
           { act: 'setGridPropsRMs', nodeKey: newKey, rfMaps: sources.map((k) => ({ key: 'nk-re-' + k, value: k })) },

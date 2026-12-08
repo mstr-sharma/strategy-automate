@@ -10,9 +10,9 @@ lists, attributes and metrics looked up separately (a dataset can have both with
 import re
 
 from .constants import (KPI_ALIGN, KPI_CHANGE, KPI_LAYOUT, LEADER_LINE, LEGEND_SHAPES, LEGEND_SLOT, MAP_TYPE, TREND_SHAPES,
-                        VIS, ZONE)
+                        VIS, ZONE, TIME_ATTRIBUTE_TYPES)
 
-VIZ_TYPES = {'kpi_card', 'iconic_kpi', 'chart', 'line', 'donut', 'narrative', 'grid', 'map'}   # grid = Grid (Modern), always
+VIZ_TYPES = {'kpi_card', 'iconic_kpi', 'chart', 'line', 'donut', 'narrative', 'grid', 'map', 'heatmap', 'sankey'}   # grid = Grid (Modern), always
 FIELD_TYPES = {'text', 'rich_text', 'image', 'shape'}
 REUSABLE = {'kpi_card', 'iconic_kpi', 'chart', 'line'}   # can become a page's default visualization in place
 METRIC_ONLY_ZONES = {'angle', 'sizeBy'}
@@ -461,6 +461,17 @@ def check_structure(spec):
             p.append(f'spec: derived_metrics[{i}] needs "name" and "formula" (and an optional "format")')
         elif '"' in dm['name'] or '[' in dm['name']:
             p.append(f'spec: derived_metrics[{i}] name must not contain quotes or brackets')
+    tas = spec.get('time_attributes') or []
+    if not isinstance(tas, list):
+        p.append('spec: time_attributes must be a list of {"attribute", "types"}')
+        tas = []
+    for i, ta in enumerate(tas):
+        if not isinstance(ta, dict) or not ta.get('attribute') or not isinstance(ta.get('types'), list) or not ta['types']:
+            p.append(f'spec: time_attributes[{i}] needs "attribute" (a date) and "types" (a non-empty list)')
+            continue
+        for typ in ta['types']:
+            if typ not in TIME_ATTRIBUTE_TYPES:
+                p.append(f'spec: time_attributes[{i}] type {typ!r} is not one of {", ".join(TIME_ATTRIBUTE_TYPES)}')
     p += check_filters(spec)
     page_ids = [pg.get('id') for pg in pages]
     ids = {}
@@ -524,6 +535,10 @@ def check_structure(spec):
                 p.append(f'{w}: "metric" is required')
             if typ == 'line' and not (it.get('x') and (it.get('metrics') or it.get('metric'))):
                 p.append(f'{w}: "x" and "metrics" are required')
+            if typ == 'heatmap' and not (it.get('grouping') and (it.get('color_by') or it.get('size_by'))):
+                p.append(f'{w}: "grouping" (attributes) and "color_by" and/or "size_by" (metrics) are required')
+            if typ == 'sankey' and not (len(_as_list(it.get('levels'))) >= 2 and it.get('metric')):
+                p.append(f'{w}: "levels" (2 or more attributes, first stage first) and "metric" are required')
             if typ == 'donut' and not (it.get('metric') and it.get('slice')):
                 p.append(f'{w}: "metric" and "slice" are required')
             if typ == 'narrative':
@@ -534,6 +549,10 @@ def check_structure(spec):
                     p.append(f'{w}: instruction must not contain double quotes (the edit fails with a 500)')
                 if not it.get('sources'):
                     p.append(f'{w}: "sources" (item ids) is required')
+                fm = it.get('formatting')
+                if fm is not None and (not isinstance(fm, str) or '"' in fm or '<' in fm):
+                    p.append(f'{w}: "formatting" is plain text: no double quotes, no HTML tags (Library rejects '
+                             'an instruction that contains tags); describe colors in words or #hex')
             if typ == 'text' and 'text' not in it:
                 p.append(f'{w}: "text" is required')
             if typ == 'rich_text':
@@ -641,6 +660,18 @@ def check_data(spec, names):
             except KeyError as e:
                 p.append(f'derived metric {dm["name"]!r} formula: {e.args[0]}')
         names.metrics[dm['name']] = {'name': dm['name'], 'id': None}
+    from .session import time_attribute_name
+    for ta in spec.get('time_attributes') or []:
+        try:
+            names.resolve(ta['attribute'], 'attribute')
+        except KeyError as e:
+            p.append(f'time_attributes: {e.args[0]}')
+            continue
+        for typ in ta['types']:
+            new = time_attribute_name(ta['attribute'].split(':', 1)[-1], typ)
+            if new in names.attributes:
+                p.append(f'time_attributes: {new!r} already exists in the dataset (use it; creating it again adds " 1")')
+            names.attributes[new] = {'name': new, 'id': None}
 
     def need(where, name, kind=None):
         try:
@@ -707,6 +738,18 @@ def check_data(spec, names):
             if a and it.get('data_points', 'bubble') == 'bubble' and not geo_forms(a):
                 p.append(f'{w}: {it["geo"]!r} has no Latitude and Longitude forms, so bubbles have nowhere to go '
                          f'(pick an attribute that has them, or data_points "area" with a boundary)')
+        elif typ == 'heatmap':
+            for a in _as_list(it['grouping']):
+                need(w, a, 'attribute')
+            for k in ('color_by', 'size_by'):
+                if it.get(k):
+                    need(f'{w} {k}', it[k], 'metric')
+        elif typ == 'sankey':
+            for a in _as_list(it['levels']):
+                need(w, a, 'attribute')
+            need(w, it['metric'], 'metric')
+            for m in it.get('tooltip') or []:
+                need(f'{w} tooltip', m, 'metric')
         elif typ == 'donut':
             need(w, it['metric'], 'metric')
             need(w, it['slice'], 'attribute')

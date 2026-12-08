@@ -256,3 +256,18 @@ properties wins over the look.
 
 `title` only names the visualization in the editor, and `title_format` is rejected. An `iconic_kpi` can take over the
 page's default grid, so a page can hold only Iconic KPIs.
+
+## Change badge colors (2026-12-04)
+
+The change badge is green for an increase and red for a decrease (`#20A76C` / `#D9232E`, the plugin's defaults). For a
+lower-is-better measure (forfeiture, reversals, lag, cost), swap them in `props`:
+`{"trendIncreaseBackgroundColor": "#D8323A", "trendDecreaseBackgroundColor": "#00A99D"}`. Plain hex strings; read from
+the ImageEnhancedKPI plugin's property table and verified live on a Mosaic dashboard. `trendFillColor` sets the
+sparkline color the same way.
+
+Sizing: a single-metric card with a trend needs about a quarter of the page height (24% on a 16:9 page). At 15% the
+value and badge fit but the sparkline is not drawn at all.
+
+A trend card shows the **latest** element of the trend attribute against the one before it, not a total. When the
+data ends partway through a period, the last element is partial and the badge shows a false drop; a coarser trend
+attribute (quarter instead of month) keeps the comparison meaningful, and the page should say the period is partial.

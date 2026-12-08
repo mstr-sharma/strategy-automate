@@ -121,6 +121,17 @@ class Builder:
                 mid = self._step(f'derived metric {dm["name"]}', lambda: s.create_derived_metric(
                     self.ds_id, dm['name'], dm['formula'], dm.get('format')))
                 self.names.metrics[dm['name']]['id'] = mid
+        if sp.get('time_attributes'):
+            self._phase('time attributes')
+            for ta in sp['time_attributes']:
+                attr = self.names.attributes[ta['attribute'].split(':', 1)[-1]]
+                fid = date_form(attr)
+                fname = next((f.get('name') for f in attr.get('forms') or [] if f.get('id') == fid), None)
+                src = {'id': attr['id'], 'name': attr['name'], 'formId': fid, 'formName': fname}
+                made = self._step(f'time attributes {attr["name"]}',
+                                  lambda: s.create_time_attributes(self.ds_id, src, ta['types']))
+                for v in made.values():
+                    self.names.attributes[v['name']] = {'name': v['name'], 'id': v['id']}
         self._phase('pages')
         for i, pg in enumerate(sp['pages']):
             if i == 0:
@@ -187,7 +198,7 @@ class Builder:
                 self.keys[it['id']] = {'key': key, 'page': pk, 'type': typ}
                 viz_keys.append(key)
                 self._step(f'item {it["id"]}', lambda: self._viz(it, key, pk, None))
-            elif typ in REUSABLE or typ in ('donut', 'map'):
+            elif typ in REUSABLE or typ in ('donut', 'map', 'heatmap', 'sankey'):
                 key = self._alloc()
                 self.keys[it['id']] = {'key': key, 'page': pk, 'type': typ}
                 viz_keys.append(key)
@@ -208,7 +219,9 @@ class Builder:
             viz_keys.append(key)
             layout = self._flat(viz_keys)
             srcs = [self.keys[x]['key'] for x in it['sources']]
-            self._step(f'item {it["id"]}', lambda: s.add_narratives(key, layout, srcs, it['instruction'], pk))
+            ins = it['instruction'] + (' Formatting: ' + it['formatting'] if it.get('formatting') else '')
+            self._step(f'item {it["id"]}', lambda: s.add_narratives(key, layout, srcs, ins, pk,
+                                                                     has_format_instruction=bool(it.get('formatting'))))
             self._viz_common(it, key)
         ff = [{'k': key, 'x': it['box'][0], 'y': it['box'][1], 'w': it['box'][2], 'h': it['box'][3],
                **({'exactHeight': True} if it.get('exact_height') else {})} for it, key in layout_items]
@@ -319,7 +332,8 @@ class Builder:
                       break_by=N.attribute(it['break_by']) if it.get('break_by') else None,
                       style=it.get('style', 'curved'), smoothness=it.get('smoothness', 0.3), color=it.get('color'),
                       markers=it.get('markers', False), data_labels=it.get('data_labels', False),
-                      props={**chart_look(it.get('legend')), **(it.get('props') or {})})
+                      props={**chart_look(it.get('legend')), **(it.get('props') or {})},
+                      share_axis=bool(it.get('share_axis')))
             if layout is None:
                 s.change_type(key, VIS['line'], 521)
                 s.line_setup(key, ds, **kw)
@@ -338,6 +352,14 @@ class Builder:
                          layer_name=it.get('layer_name', 'Layer 1'), boundary=it.get('boundary', ''),
                          zoom=it.get('zoom'), center=it.get('center'), legend=it.get('legend', True),
                          bands=it.get('bands'), props=it.get('props'))
+        elif typ == 'heatmap':
+            s.insert_heatmap(key, layout, ds, [N.attribute(a) for a in _as_list(it['grouping'])], page_key=pk,
+                             color_by=N.metric(it['color_by']) if it.get('color_by') else None,
+                             size_by=N.metric(it['size_by']) if it.get('size_by') else None,
+                             bands=it.get('bands'), props=it.get('props'))
+        elif typ == 'sankey':
+            s.insert_sankey(key, layout, ds, [N.attribute(a) for a in _as_list(it['levels'])], N.metric(it['metric']),
+                            tooltip=[N.metric(m) for m in it.get('tooltip') or []], props=it.get('props'), page_key=pk)
         elif typ == 'donut':
             s.insert_donut(key, layout, ds, N.metric(it['metric']), N.attribute(it['slice']), page_key=pk,
                            color_by=N.attribute(it['color_by']) if it.get('color_by') else None,

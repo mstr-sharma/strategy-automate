@@ -15,6 +15,20 @@ KPI_ZONE = {'metric': 19, 'trend': 20, 'breakBy': 5}
 CMP_ZONE = {'actual': 3, 'target': 4, 'breakBy': 5, 'trend': 6}
 MM_ZONE = {'metrics': 3, 'trend': 5}
 DONUT_ZONE = {'angle': 3, 'colorBy': 4, 'slice': 5, 'target': 6, 'breakBy': 7}
+# Heat map and Sankey (references/heatmap-catalog.md, sankey-catalog.md). Mirror the JS client's constants.
+HEATMAP_ZONE = {'grouping': 11, 'colorBy': 7, 'sizeBy': 8, 'tooltip': 9}
+# Time attributes (dataset panel > right-click a date > Create Time Attributes; references/time-attributes.md).
+TIME_ATTRIBUTE_TYPES = ['Year', 'Quarter of Year', 'Quarter', 'Month of Year', 'Month', 'Week of Year', 'Week',
+                        'Day of Year', 'Day of Month', 'Day of Week']
+TIME_FN = {k: v + '449111D5BEA300B0D01A55EF' for k, v in {
+    'year': '6F7DF5F8', 'quarterOfYear': '6F7DF5F7', 'monthOfYear': '6F7DF5F6', 'weekOfYear': '6F7DF5F5',
+    'dayOfYear': '6F7DF5F4', 'dayOfWeek': '6F7DF5F3', 'dayOfMonth': '6F7DF5F2', 'concat': '6F7DF5FF'}.items()}
+TIME_FN.update({'formatDate': 'D1ED29645DEC4DBF99E8E09ED939074B', 'quarterStart': '59E10CE2ADDD4A6DAC2416A72999A9ED',
+                'monthStart': '7C63D4E70B2741C3A5B54A2EFD40961B', 'weekStart': '44681336D0DB4E43AC333FFB3CC4400D'})
+ID_FORM = '45C11FA478E745FEA08D781CEA190FE5'   # the ID form category (also the form of a single-form date attribute)
+SANKEY_ZONE = {'levels': 3, 'metric': 4, 'tooltip': 5}
+HEATMAP_CLASS = 'com.microstrategy.web.vf.viewer.HeatMapApplicationViewer'
+HEATMAP_BANDS = ['#fc6f02', '#fbc85b', '#d9e5f2', '#54bfd9', '#3f95d6']   # Color By percentile bands, lowest 20% first
 DONUT_LABEL = {'value': 2, 'text': 4, 'textAndValue': 6}
 SELECTOR_STYLE = {'dropDown': 0, 'slider': 1, 'listBox': 2, 'radio': 3, 'checkBoxes': 4, 'buttonBar': 5, 'linkBar': 6,
                   'searchBox': 9}

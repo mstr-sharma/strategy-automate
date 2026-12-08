@@ -211,7 +211,7 @@ The 72 props shared by the first chart are in `baseProps` in the JSON:
 - **Fonts:** 8pt everywhere: axis titles and labels, data labels, legend, reference-line labels. Text `3815477`
   (#35383A); axis titles bold (`xAxTtFntStyle 1`).
 - **Axis lines:** hidden (`xAxLnStyle 99`, `yAxLnStyle 99`, thickness 0).
-- **Gridlines:** light (`majorGridLnClr 16053492`, #F4F4F4).
+- **Gridlines:** light (`majorGridLnClr 16053492`, #F4F4F4). To hide them: `majorGridLnShw`, `minerGridLnShw`, `xGridLnShw`, `yGridLnShw` all `'false'` in `props`; `yAxTtShw` / `xAxTtShw` `'false'` hide the axis titles (names from Library's GraphMatrix property enum, verified on a line, bar and clustered bar 2026-12-04).
 - **Background:** white (`bgFillClr 16777215`).
 - **Axis labels:** wrapped and nested (`xAxLbWrapText`, `xAxLbNestedLabel`).
 - **Axis range:** stored per chart in `AxisScale`, the value range at save time. It doesn't need to be copied: the server

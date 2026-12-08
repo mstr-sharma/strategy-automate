@@ -8997,5 +8997,1221 @@
   "result": {
    "error": "Unknown operator ~"
   }
+ },
+ "insert_heatmap": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "copyUnit",
+       "unitKey": "K51",
+       "unitType": 521,
+       "newKey": "W70",
+       "toKey": "K53"
+      },
+      {
+       "act": "format",
+       "unitKey": "K53",
+       "unitType": 9,
+       "formatType": 1,
+       "format": {
+        "FormattingSize": {
+         "LayoutXML": {
+          "t": "b"
+         }
+        }
+       },
+       "isJson": true
+      },
+      {
+       "act": "updateTemplate",
+       "keyContext": "W70",
+       "actions": [
+        {
+         "act": "createDefaultDropZones",
+         "nodeKey": "W70",
+         "treeType": 1,
+         "datasetType": 3,
+         "widgetType": 2
+        }
+       ]
+      },
+      {
+       "act": "format",
+       "unitKey": "W70",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "Visualization": {
+         "VisualizationsEnabled": -1,
+         "ViewMode": 51,
+         "SelectedVisualization": "VIHeatMapVisualizationStyle",
+         "VisualizationList": "VIHeatMapVisualizationStyle",
+         "IPhoneVisualization": "",
+         "IPadVisualization": "",
+         "APhoneVisualization": "",
+         "ATabletVisualization": "",
+         "ReturnBinaryResult": false
+        },
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.HeatMapApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt></fmt></widgetProps></props>"
+        }
+       }
+      },
+      {
+       "act": "changeGridDisplayMode",
+       "nodeKey": "W70",
+       "displayMode": 1
+      }
+     ],
+     "nodes": [
+      "W70"
+     ],
+     "rwb": "BS0"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W70",
+       "actions": [
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 11,
+         "datasetId": "DS1",
+         "unitId": "A1",
+         "unitType": 12,
+         "unitPos": 1
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 11,
+         "datasetId": "DS1",
+         "unitId": "A2",
+         "unitType": 12,
+         "unitPos": 2
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 7,
+         "datasetId": "DS1",
+         "unitId": "M1",
+         "unitType": 4,
+         "unitPos": 0
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 8,
+         "datasetId": "DS1",
+         "unitId": "M2",
+         "unitType": 4,
+         "unitPos": 0
+        }
+       ]
+      },
+      {
+       "act": "editNode",
+       "nodeKey": "W70",
+       "datasetId": "DS1"
+      }
+     ],
+     "nodes": [
+      "W70",
+      "K46"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "format",
+       "unitKey": "W70",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.HeatMapApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt><ftFgGrpA value=\"1\"></ftFgGrpA><th value=\"1\"></th><mv value=\"true\"></mv><he value=\"1\"></he><lb value=\"Proportional\"></lb><hcl value=\"[{'value':'#EFEFEF','opacity':1},{'value':'#E4E4E4','opacity':1},{'value':'#E4E4E4','opacity':1}]\"></hcl><bg value=\"{'value':'#FFFFFF','opacity':1}\"></bg><fts value=\"{'headerOnMiddle':{'family':'Open Sans','style':'1'},'headerOnTop':{'header':{'family':'Open Sans','style':'1'},'cell':{'family':'Open Sans','style':'1'}}}\"></fts></fmt></widgetProps></props>"
+        }
+       }
+      }
+     ],
+     "nodes": [
+      "W70"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W70",
+       "actions": [
+        {
+         "act": "threshold",
+         "nodeKey": "W70",
+         "thresholds": [
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 159740,
+             "FillStyle": 0
+            }
+           },
+           "ceil": "20"
+          },
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 6015227,
+             "FillStyle": 0
+            }
+           },
+           "flr": "20",
+           "ceil": "40"
+          },
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 15918553,
+             "FillStyle": 0
+            }
+           },
+           "flr": "40",
+           "ceil": "60"
+          },
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 14270292,
+             "FillStyle": 0
+            }
+           },
+           "flr": "60",
+           "ceil": "80"
+          },
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 14062911,
+             "FillStyle": 0
+            }
+           },
+           "flr": "80"
+          }
+         ],
+         "thresholdType": 1,
+         "basedOnId": "M1",
+         "did": "M1",
+         "objType": 4
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "W70"
+     ],
+     "rwb": "BS1"
+    }
+   }
+  ],
+  "result": null
+ },
+ "insert_heatmap_no_bands": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "copyUnit",
+       "unitKey": "K51",
+       "unitType": 521,
+       "newKey": "W71",
+       "toKey": "K53"
+      },
+      {
+       "act": "format",
+       "unitKey": "K53",
+       "unitType": 9,
+       "formatType": 1,
+       "format": {
+        "FormattingSize": {
+         "LayoutXML": {
+          "t": "b"
+         }
+        }
+       },
+       "isJson": true
+      },
+      {
+       "act": "updateTemplate",
+       "keyContext": "W71",
+       "actions": [
+        {
+         "act": "createDefaultDropZones",
+         "nodeKey": "W71",
+         "treeType": 1,
+         "datasetType": 3,
+         "widgetType": 2
+        }
+       ]
+      },
+      {
+       "act": "format",
+       "unitKey": "W71",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "Visualization": {
+         "VisualizationsEnabled": -1,
+         "ViewMode": 51,
+         "SelectedVisualization": "VIHeatMapVisualizationStyle",
+         "VisualizationList": "VIHeatMapVisualizationStyle",
+         "IPhoneVisualization": "",
+         "IPadVisualization": "",
+         "APhoneVisualization": "",
+         "ATabletVisualization": "",
+         "ReturnBinaryResult": false
+        },
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.HeatMapApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt></fmt></widgetProps></props>"
+        }
+       }
+      },
+      {
+       "act": "changeGridDisplayMode",
+       "nodeKey": "W71",
+       "displayMode": 1
+      }
+     ],
+     "nodes": [
+      "W71"
+     ],
+     "rwb": "BS0"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W71",
+       "actions": [
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 11,
+         "datasetId": "DS1",
+         "unitId": "A1",
+         "unitType": 12,
+         "unitPos": 1
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 7,
+         "datasetId": "DS1",
+         "unitId": "M1",
+         "unitType": 4,
+         "unitPos": 0
+        }
+       ]
+      },
+      {
+       "act": "editNode",
+       "nodeKey": "W71",
+       "datasetId": "DS1"
+      }
+     ],
+     "nodes": [
+      "W71",
+      "K46"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "format",
+       "unitKey": "W71",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.HeatMapApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt><ftFgGrpA value=\"1\"></ftFgGrpA><th value=\"1\"></th><mv value=\"true\"></mv><he value=\"1\"></he><lb value=\"On\"></lb><hcl value=\"[{'value':'#EFEFEF','opacity':1},{'value':'#E4E4E4','opacity':1},{'value':'#E4E4E4','opacity':1}]\"></hcl><bg value=\"{'value':'#FFFFFF','opacity':1}\"></bg><fts value=\"{'headerOnMiddle':{'family':'Open Sans','style':'1'},'headerOnTop':{'header':{'family':'Open Sans','style':'1'},'cell':{'family':'Open Sans','style':'1'}}}\"></fts></fmt></widgetProps></props>"
+        }
+       }
+      }
+     ],
+     "nodes": [
+      "W71"
+     ],
+     "rwb": "BS1"
+    }
+   }
+  ],
+  "result": null
+ },
+ "insert_heatmap_brand_bands": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "copyUnit",
+       "unitKey": "K51",
+       "unitType": 521,
+       "newKey": "W72",
+       "toKey": "K53"
+      },
+      {
+       "act": "format",
+       "unitKey": "K53",
+       "unitType": 9,
+       "formatType": 1,
+       "format": {
+        "FormattingSize": {
+         "LayoutXML": {
+          "t": "b"
+         }
+        }
+       },
+       "isJson": true
+      },
+      {
+       "act": "updateTemplate",
+       "keyContext": "W72",
+       "actions": [
+        {
+         "act": "createDefaultDropZones",
+         "nodeKey": "W72",
+         "treeType": 1,
+         "datasetType": 3,
+         "widgetType": 2
+        }
+       ]
+      },
+      {
+       "act": "format",
+       "unitKey": "W72",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "Visualization": {
+         "VisualizationsEnabled": -1,
+         "ViewMode": 51,
+         "SelectedVisualization": "VIHeatMapVisualizationStyle",
+         "VisualizationList": "VIHeatMapVisualizationStyle",
+         "IPhoneVisualization": "",
+         "IPadVisualization": "",
+         "APhoneVisualization": "",
+         "ATabletVisualization": "",
+         "ReturnBinaryResult": false
+        },
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.HeatMapApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt></fmt></widgetProps></props>"
+        }
+       }
+      },
+      {
+       "act": "changeGridDisplayMode",
+       "nodeKey": "W72",
+       "displayMode": 1
+      }
+     ],
+     "nodes": [
+      "W72"
+     ],
+     "rwb": "BS0"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W72",
+       "actions": [
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 11,
+         "datasetId": "DS1",
+         "unitId": "A1",
+         "unitType": 12,
+         "unitPos": 1
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 7,
+         "datasetId": "DS1",
+         "unitId": "M1",
+         "unitType": 4,
+         "unitPos": 0
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 8,
+         "datasetId": "DS1",
+         "unitId": "M1",
+         "unitType": 4,
+         "unitPos": 0
+        }
+       ]
+      },
+      {
+       "act": "editNode",
+       "nodeKey": "W72",
+       "datasetId": "DS1"
+      }
+     ],
+     "nodes": [
+      "W72",
+      "K46"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "format",
+       "unitKey": "W72",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.HeatMapApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt><ftFgGrpA value=\"1\"></ftFgGrpA><th value=\"1\"></th><mv value=\"true\"></mv><he value=\"1\"></he><lb value=\"On\"></lb><hcl value=\"[{'value':'#EFEFEF','opacity':1},{'value':'#E4E4E4','opacity':1},{'value':'#E4E4E4','opacity':1}]\"></hcl><bg value=\"{'value':'#FFFFFF','opacity':1}\"></bg><fts value=\"{'headerOnMiddle':{'family':'Open Sans','style':'1'},'headerOnTop':{'header':{'family':'Open Sans','style':'1'},'cell':{'family':'Open Sans','style':'1'}}}\"></fts></fmt></widgetProps></props>"
+        }
+       }
+      }
+     ],
+     "nodes": [
+      "W72"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W72",
+       "actions": [
+        {
+         "act": "threshold",
+         "nodeKey": "W72",
+         "thresholds": [
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 15987942,
+             "FillStyle": 0
+            }
+           },
+           "ceil": "33.333333333333336"
+          },
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 10332416,
+             "FillStyle": 0
+            }
+           },
+           "flr": "33.333333333333336",
+           "ceil": "66.66666666666667"
+          },
+          {
+           "fmt": {
+            "FormattingPatterns": {
+             "FillColor": 11820810,
+             "FillStyle": 0
+            }
+           },
+           "flr": "66.66666666666667"
+          }
+         ],
+         "thresholdType": 1,
+         "basedOnId": "M1",
+         "did": "M1",
+         "objType": 4
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "W72"
+     ],
+     "rwb": "BS1"
+    }
+   }
+  ],
+  "result": null
+ },
+ "insert_sankey": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "copyUnit",
+       "unitKey": "K51",
+       "unitType": 521,
+       "newKey": "W73",
+       "toKey": "K53"
+      },
+      {
+       "act": "format",
+       "unitKey": "K53",
+       "unitType": 9,
+       "formatType": 1,
+       "format": {
+        "FormattingSize": {
+         "LayoutXML": {
+          "t": "b"
+         }
+        }
+       },
+       "isJson": true
+      },
+      {
+       "act": "updateTemplate",
+       "keyContext": "W73",
+       "actions": [
+        {
+         "act": "createDefaultDropZones",
+         "nodeKey": "W73",
+         "treeType": 1,
+         "datasetType": 3,
+         "widgetType": 7
+        }
+       ]
+      },
+      {
+       "act": "format",
+       "unitKey": "W73",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "Visualization": {
+         "VisualizationsEnabled": -1,
+         "ViewMode": 51,
+         "SelectedVisualization": "Sankey",
+         "VisualizationList": "Sankey",
+         "IPhoneVisualization": "",
+         "IPadVisualization": "",
+         "APhoneVisualization": "",
+         "ATabletVisualization": "",
+         "ReturnBinaryResult": false
+        },
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.CustomVisApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt><cvp><ftFgGrpA value=\"1\"></ftFgGrpA></cvp></fmt></widgetProps></props>"
+        },
+        "FormattingView": {
+         "ShowTitleBar": 0,
+         "ShowWidgetTitleBar": 0
+        }
+       }
+      },
+      {
+       "act": "changeGridDisplayMode",
+       "nodeKey": "W73",
+       "displayMode": 1
+      }
+     ],
+     "nodes": [
+      "W73"
+     ],
+     "rwb": "BS0"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W73",
+       "actions": [
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 3,
+         "datasetId": "DS1",
+         "unitId": "A1",
+         "unitType": 12,
+         "unitPos": 1
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 3,
+         "datasetId": "DS1",
+         "unitId": "A2",
+         "unitType": 12,
+         "unitPos": 2
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 3,
+         "datasetId": "DS1",
+         "unitId": "A3",
+         "unitType": 12,
+         "unitPos": 3
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 4,
+         "datasetId": "DS1",
+         "unitId": "M1",
+         "unitType": 4,
+         "unitPos": 0
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 5,
+         "datasetId": "DS1",
+         "unitId": "M2",
+         "unitType": 4,
+         "unitPos": 1
+        }
+       ]
+      },
+      {
+       "act": "editNode",
+       "nodeKey": "W73",
+       "datasetId": "DS1"
+      }
+     ],
+     "nodes": [
+      "W73",
+      "K46"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "format",
+       "unitKey": "W73",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.web.vf.viewer.CustomVisApplicationViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt><cvp><ftFgGrpA value=\"1\"></ftFgGrpA><showTotalOnLabel value=\"true\"></showTotalOnLabel><totalAlignment value=\"below\"></totalAlignment><nodeAlignment value=\"middle\"></nodeAlignment><isDraggingOfNodesEnabled value=\"true\"></isDraggingOfNodesEnabled><colorByNode value=\"true\"></colorByNode><showLabelOnNode value=\"true\"></showLabelOnNode><nodeWidthAllMode value=\"fixed\"></nodeWidthAllMode><nodeWidthAllValue value=\"40\"></nodeWidthAllValue><linkColor value=\"{&quot;value&quot;:&quot;#00A99D&quot;}\"></linkColor></cvp></fmt></widgetProps></props>"
+        }
+       }
+      }
+     ],
+     "nodes": [
+      "W73"
+     ],
+     "rwb": "BS1"
+    }
+   }
+  ],
+  "result": null
+ },
+ "insert_sankey_one_level": {
+  "calls": [],
+  "result": {
+   "error": "A Sankey needs 2 or more level attributes"
+  }
+ },
+ "insert_line_share_axis": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "copyUnit",
+       "unitKey": "K51",
+       "unitType": 521,
+       "newKey": "W75",
+       "toKey": "K53"
+      },
+      {
+       "act": "format",
+       "unitKey": "K53",
+       "unitType": 9,
+       "formatType": 1,
+       "format": {
+        "FormattingSize": {
+         "LayoutXML": {
+          "t": "b"
+         }
+        }
+       },
+       "isJson": true
+      },
+      {
+       "act": "updateTemplate",
+       "keyContext": "W75",
+       "actions": [
+        {
+         "act": "createDefaultDropZones",
+         "nodeKey": "W75",
+         "treeType": 1,
+         "datasetType": 3,
+         "widgetType": 1
+        }
+       ]
+      },
+      {
+       "act": "format",
+       "unitKey": "W75",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "Visualization": {
+         "VisualizationsEnabled": -1,
+         "ViewMode": 51,
+         "SelectedVisualization": "GraphMatrixVisualizationStyle",
+         "VisualizationList": "GraphMatrixVisualizationStyle",
+         "IPhoneVisualization": "",
+         "IPadVisualization": "IPadGraphMatrix2Style",
+         "APhoneVisualization": "",
+         "ATabletVisualization": "",
+         "ReturnBinaryResult": false
+        },
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.flex.viewer.GraphMatrixViewer",
+         "Enable": 1,
+         "WidgetProps": "<props ><widgetProps ><fmt ><visStyle value=\"GraphMatrixVisualizationStyle\" ></visStyle><Shape value=\"Line\" ></Shape><Subtype value=\"Automatic\" ></Subtype><visType value=\"72\" ></visType><userVisType value=\"72\" ></userVisType></fmt></widgetProps></props>"
+        }
+       }
+      },
+      {
+       "act": "format",
+       "unitKey": "W75",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "FormattingIncrementalFetch": {
+         "EnableIFOnGrid": 0
+        }
+       }
+      },
+      {
+       "act": "changeGridDisplayMode",
+       "nodeKey": "W75",
+       "displayMode": 2
+      }
+     ],
+     "nodes": [
+      "W75"
+     ],
+     "rwb": "BS0"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateTemplate",
+       "keyContext": "W75",
+       "actions": [
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 3,
+         "datasetId": "DS1",
+         "unitId": "A1",
+         "unitType": 12,
+         "unitPos": 1
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 4,
+         "datasetId": "DS1",
+         "unitId": "M1",
+         "unitType": 4,
+         "unitPos": 1
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 4,
+         "datasetId": "DS1",
+         "unitId": "M2",
+         "unitType": 4,
+         "unitPos": 2
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 7,
+         "datasetId": "DS1",
+         "unitId": "00000000000000000000000000000000",
+         "unitType": 4,
+         "unitPos": 0
+        },
+        {
+         "ax": 0,
+         "act": "addDropZoneUnit",
+         "zoneId": 5,
+         "datasetId": "DS1",
+         "unitId": "00000000000000000000000000000000",
+         "unitType": 4,
+         "unitPos": 0
+        }
+       ]
+      },
+      {
+       "act": "editNode",
+       "nodeKey": "W75",
+       "datasetId": "DS1"
+      }
+     ],
+     "nodes": [
+      "W75",
+      "K46"
+     ],
+     "rwb": "BS1"
+    }
+   },
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "format",
+       "unitKey": "W75",
+       "unitType": 521,
+       "formatType": 1,
+       "format": {
+        "FormattingWidget": {
+         "ClassName": "com.microstrategy.flex.viewer.GraphMatrixViewer",
+         "Enable": 1,
+         "WidgetProps": "<props><widgetProps><fmt><visStyle value=\"GraphMatrixVisualizationStyle\"></visStyle><Shape value=\"Line\"></Shape><Subtype value=\"Automatic\"></Subtype><visType value=\"72\"></visType><userVisType value=\"72\"></userVisType><allShpFmt value=\"{'shpSmooth':1, 'shpSmooth_tmsp':1763800000000, 'shpSmoothStrength':0.3, 'shpSmoothStrength_tmsp':1763800000000}\"></allShpFmt><lnMkShw value=\"false\"></lnMkShw></fmt></widgetProps></props>"
+        }
+       }
+      }
+     ],
+     "nodes": [
+      "W75"
+     ],
+     "rwb": "BS1"
+    }
+   }
+  ],
+  "result": null
+ },
+ "create_time_attributes_quarter": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Allowance Date (Quarter)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\") * 10 + \" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F7449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F7449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F7449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DESC",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5FF449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5FF449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5FF449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(&quot;Q&quot;\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F7449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F7449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F7449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\" &quot;, &quot;\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\"))\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DATE",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"59E10CE2ADDD4A6DAC2416A72999A9ED\"><oi did=\"59E10CE2ADDD4A6DAC2416A72999A9ED\" t=\"11\" st=\"2816\" n=\"59E10CE2ADDD4A6DAC2416A72999A9ED\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Allowance Date (Quarter)"
+  }
+ },
+ "create_time_attributes_month": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Allowance Date (Month)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\") * 100 + \" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F6449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F6449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F6449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DESC",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"D1ED29645DEC4DBF99E8E09ED939074B\"><oi did=\"D1ED29645DEC4DBF99E8E09ED939074B\" t=\"11\" st=\"2816\" n=\"D1ED29645DEC4DBF99E8E09ED939074B\"></oi></tkn><tkn v=\"&lt;Pattern=&quot;mmm yyyy&quot;&gt;(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DATE",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"7C63D4E70B2741C3A5B54A2EFD40961B\"><oi did=\"7C63D4E70B2741C3A5B54A2EFD40961B\" t=\"11\" st=\"2816\" n=\"7C63D4E70B2741C3A5B54A2EFD40961B\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Allowance Date (Month)"
+  }
+ },
+ "create_time_attributes_day_of_week": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Allowance Date (Day of Week)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F3449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F3449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F3449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DESC",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"D1ED29645DEC4DBF99E8E09ED939074B\"><oi did=\"D1ED29645DEC4DBF99E8E09ED939074B\" t=\"11\" st=\"2816\" n=\"D1ED29645DEC4DBF99E8E09ED939074B\"></oi></tkn><tkn v=\"&lt;Pattern=&quot;ddd&quot;&gt;(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Allowance Date (Day of Week)"
+  }
+ },
+ "create_time_attributes_quarter_of_year": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Allowance Date (Quarter of Year)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F7449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F7449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F7449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DESC",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5FF449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5FF449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5FF449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(&quot;Q&quot;\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"This@ID)\" tp=\"2\" lv=\"1\" exv=\"45C11FA478E745FEA08D781CEA190FE5\" extp=\"8\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Allowance Date (Quarter of Year)"
+  }
+ },
+ "create_time_attributes_week": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Allowance Date (Week)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\") * 100 + \" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F5449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F5449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F5449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DESC",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5FF449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5FF449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5FF449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(&quot;W&quot;\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F5449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F5449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F5449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\" &quot;, &quot;\" tp=\"2\" lv=\"1\"></tkn><tkn v=\",\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\"))\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DATE",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"44681336D0DB4E43AC333FFB3CC4400D\"><oi did=\"44681336D0DB4E43AC333FFB3CC4400D\" t=\"11\" st=\"2816\" n=\"44681336D0DB4E43AC333FFB3CC4400D\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Allowance Date (Week)"
+  }
+ },
+ "create_time_attributes_year": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Allowance Date (Year)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Allowance Date]@[ID]\" tp=\"275\" lv=\"1\" exv=\"F9\" extp=\"8\"><oi did=\"A9\" t=\"12\" n=\"Allowance Date\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Allowance Date (Year)"
+  }
+ },
+ "create_time_attributes_no_form": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "addDAToDataset",
+       "isTokenStream": true,
+       "name": "Paid <Date> & \"Co\" (Month)",
+       "dsid": "DS1",
+       "forms": [
+        {
+         "n": "ID",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"6F7DF5F8449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F8449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F8449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Paid &lt;Date&gt; &amp; &quot;Co&quot;]@[Paid &lt;Date&gt; &amp; &quot;Co&quot;]\" tp=\"275\" lv=\"1\" exv=\"45C11FA478E745FEA08D781CEA190FE5\" extp=\"8\"><oi did=\"A8\" t=\"12\" n=\"Paid &lt;Date&gt; &amp; &quot;Co&quot;\"></oi></tkn><tkn v=\") * 100 + \" tp=\"2\" lv=\"1\"></tkn><tkn v=\"6F7DF5F6449111D5BEA300B0D01A55EF\"><oi did=\"6F7DF5F6449111D5BEA300B0D01A55EF\" t=\"11\" st=\"2816\" n=\"6F7DF5F6449111D5BEA300B0D01A55EF\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Paid &lt;Date&gt; &amp; &quot;Co&quot;]@[Paid &lt;Date&gt; &amp; &quot;Co&quot;]\" tp=\"275\" lv=\"1\" exv=\"45C11FA478E745FEA08D781CEA190FE5\" extp=\"8\"><oi did=\"A8\" t=\"12\" n=\"Paid &lt;Date&gt; &amp; &quot;Co&quot;\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DESC",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"D1ED29645DEC4DBF99E8E09ED939074B\"><oi did=\"D1ED29645DEC4DBF99E8E09ED939074B\" t=\"11\" st=\"2816\" n=\"D1ED29645DEC4DBF99E8E09ED939074B\"></oi></tkn><tkn v=\"&lt;Pattern=&quot;mmm yyyy&quot;&gt;(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Paid &lt;Date&gt; &amp; &quot;Co&quot;]@[Paid &lt;Date&gt; &amp; &quot;Co&quot;]\" tp=\"275\" lv=\"1\" exv=\"45C11FA478E745FEA08D781CEA190FE5\" extp=\"8\"><oi did=\"A8\" t=\"12\" n=\"Paid &lt;Date&gt; &amp; &quot;Co&quot;\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        },
+        {
+         "n": "DATE",
+         "formula": "<tknstrm ><items><tkn v=\"!\" tp=\"33\" lv=\"4\"></tkn><tkn v=\"7C63D4E70B2741C3A5B54A2EFD40961B\"><oi did=\"7C63D4E70B2741C3A5B54A2EFD40961B\" t=\"11\" st=\"2816\" n=\"7C63D4E70B2741C3A5B54A2EFD40961B\"></oi></tkn><tkn v=\"(\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"[Paid &lt;Date&gt; &amp; &quot;Co&quot;]@[Paid &lt;Date&gt; &amp; &quot;Co&quot;]\" tp=\"275\" lv=\"1\" exv=\"45C11FA478E745FEA08D781CEA190FE5\" extp=\"8\"><oi did=\"A8\" t=\"12\" n=\"Paid &lt;Date&gt; &amp; &quot;Co&quot;\"></oi></tkn><tkn v=\")\" tp=\"2\" lv=\"1\"></tkn><tkn v=\"\" tp=\"-1\" lv=\"4\"></tkn></items></tknstrm>",
+         "bft": 0
+        }
+       ]
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": {
+   "error": "new object id not found for Paid <Date> & \"Co\" (Month)"
+  }
+ },
+ "rename_dataset_attribute": {
+  "calls": [
+   {
+    "edit": {
+     "actions": [
+      {
+       "act": "updateDA",
+       "dsid": "DS1",
+       "attrId": "A7",
+       "name": "Allowance Quarter"
+      }
+     ],
+     "nodes": [
+      "K46"
+     ],
+     "rwb": "BS0"
+    }
+   }
+  ],
+  "result": null
  }
 }

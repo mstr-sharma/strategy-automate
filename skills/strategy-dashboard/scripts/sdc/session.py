@@ -5,7 +5,7 @@ sends the same actions in the same edit calls; tests/test_parity.py checks that 
 the JS file and references/*.md explain each helper; only Python-specific notes are repeated here.
 
 Pass 1 (2026-11-22) ports the core, pages and the helpers the enterprise hub (examples/enterprise-hub.json) used. The rest of the JS helpers
-(Modern Grids with row/column sets, on-canvas and object selectors, heat map, Sankey, bubble, stacked bar, time attributes) are still
+(Modern Grids with row/column sets, on-canvas and object selectors, bubble, stacked bar, time attributes) are still
 JS-only. The map and the chapter filter panel were ported 2026-12-01.
 """
 import json
@@ -13,7 +13,7 @@ import re
 import time
 
 from .constants import (AUTO_SUMMARY_INSTRUCTION, chart_look, iconic_kpi_look, CUSTOM_VIS_CLASS, DONUT_LABEL, DONUT_ZONE, GRAPH_MATRIX_CLASS,
-                        KPI_CARD_CLASS, MAP_DEFAULTS, MAP_TYPE, MAP_ZONE, MAPBOX_CLASS, METRIC_NAMES, TEXT_HEIGHT_PAD, VIS, ZONE)
+                        KPI_CARD_CLASS, MAP_DEFAULTS, MAP_TYPE, MAP_ZONE, MAPBOX_CLASS, METRIC_NAMES, TEXT_HEIGHT_PAD, VIS, ZONE, HEATMAP_BANDS, HEATMAP_CLASS, HEATMAP_ZONE, SANKEY_ZONE, ID_FORM, TIME_FN)
 from .transport import StrategyError
 from .util import (bgr, date_preset, esc_attr, jdump, js_num, js_str, parse_float_prefix, random_key32, rich_text_value,
                    to_fixed_num)
@@ -64,6 +64,74 @@ def new_object_id(response_text, name):
     if not m:
         raise StrategyError('new object id not found for ' + name)
     return m.group(2)
+
+
+def time_attribute_name(source_name, type):  # noqa: A002 (mirrors the JS option)
+    """Our naming convention: drop the word "Date" and add the type. "Allowance Date" + "Quarter" -> "Allowance Quarter"."""
+    base = re.sub(r'\s+', ' ', re.sub(r'(?i)\s*\bDate\b\s*', ' ', source_name, count=1)).strip()
+    return f'{base} {type}'
+
+
+def time_attribute_forms(type, src):  # noqa: A002
+    """The forms the editor sends for one time-attribute type: token-stream formulas over the source date.
+    src: {'id', 'name', 'formId', 'formName'}. Same output as timeAttributeForms() in the JS client."""
+    def esc(v):
+        return v.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
+
+    def F(fid):  # noqa: N802
+        return f'<tkn v="{fid}"><oi did="{fid}" t="11" st="2816" n="{fid}"></oi></tkn>'
+
+    def P(v):  # noqa: N802
+        return f'<tkn v="{esc(v)}" tp="2" lv="1"></tkn>'
+    S = (f'<tkn v="{esc("[" + src["name"] + "]@[" + (src.get("formName") or src["name"]) + "]")}" tp="275" lv="1" '
+         f'exv="{src.get("formId") or ID_FORM}" extp="8"><oi did="{src["id"]}" t="12" n="{esc(src["name"])}"></oi></tkn>')
+    THIS = f'<tkn v="This@ID)" tp="2" lv="1" exv="{ID_FORM}" extp="8"></tkn>'
+
+    def call(fn):
+        return F(fn) + P('(') + S + P(')')
+
+    def ts(body):
+        return f'<tknstrm ><items><tkn v="!" tp="33" lv="4"></tkn>{body}<tkn v="" tp="-1" lv="4"></tkn></items></tknstrm>'
+
+    def fmt(pattern):
+        return F(TIME_FN['formatDate']) + P(f'<Pattern="{pattern}">(') + S + P(')')
+
+    def year_times(n, fn):
+        return F(TIME_FN['year']) + P('(') + S + P(f') * {n} + ') + call(fn)
+
+    def label(letter, fn):
+        return (F(TIME_FN['concat']) + P(f'("{letter}"') + P(',') + call(fn) + P(',') + P(' ", "') + P(',')
+                + F(TIME_FN['year']) + P('(') + S + P('))'))
+    table = {
+        'Year': {'ID': lambda: call(TIME_FN['year'])},
+        'Quarter of Year': {'ID': lambda: call(TIME_FN['quarterOfYear']),
+                            'DESC': lambda: F(TIME_FN['concat']) + P('("Q"') + P(',') + THIS},
+        'Quarter': {'ID': lambda: year_times(10, TIME_FN['quarterOfYear']), 'DESC': lambda: label('Q', TIME_FN['quarterOfYear']),
+                    'DATE': lambda: call(TIME_FN['quarterStart'])},
+        'Month of Year': {'ID': lambda: call(TIME_FN['monthOfYear']), 'DESC': lambda: fmt('mmmm')},
+        'Month': {'ID': lambda: year_times(100, TIME_FN['monthOfYear']), 'DESC': lambda: fmt('mmm yyyy'),
+                  'DATE': lambda: call(TIME_FN['monthStart'])},
+        'Week of Year': {'ID': lambda: call(TIME_FN['weekOfYear'])},
+        'Week': {'ID': lambda: year_times(100, TIME_FN['weekOfYear']), 'DESC': lambda: label('W', TIME_FN['weekOfYear']),
+                 'DATE': lambda: call(TIME_FN['weekStart'])},
+        'Day of Year': {'ID': lambda: call(TIME_FN['dayOfYear'])},
+        'Day of Month': {'ID': lambda: call(TIME_FN['dayOfMonth'])},
+        'Day of Week': {'ID': lambda: call(TIME_FN['dayOfWeek']), 'DESC': lambda: fmt('ddd')},
+    }
+    if type not in table:
+        raise ValueError('Unknown time attribute type ' + type)
+    return [{'n': n, 'formula': ts(body()), 'bft': 0} for n, body in table[type].items()]
+
+
+def _js_string(v):
+    """What String(v) / JSON.stringify(v) gives in the JS client: plugin props are stored as strings."""
+    if isinstance(v, str):
+        return v
+    if isinstance(v, (dict, list)):
+        return jdump(v)
+    if isinstance(v, bool):
+        return 'true' if v else 'false'
+    return js_num(v)
 
 
 def _layout_action(page_key, layout):
@@ -388,15 +456,16 @@ class Session:
 
     def insert_line(self, new_key, layout, dataset_id, x, metrics=None, metric=None, page_key='K53', proto_key='K51',
                     break_by=None, style='curved', smoothness=0.3, color=None, markers=False, data_labels=False,
-                    props=None):
+                    props=None, share_axis=False):
         self.insert_chart(new_key, VIS['line'], layout, page_key, proto_key)
         return self.line_setup(new_key, dataset_id, x, metrics, metric, break_by, style, smoothness, color, markers,
-                               data_labels, props)
+                               data_labels, props, share_axis)
 
     def line_setup(self, viz_key, dataset_id, x, metrics=None, metric=None, break_by=None, style='curved',
-                   smoothness=0.3, color=None, markers=False, data_labels=False, props=None):
+                   smoothness=0.3, color=None, markers=False, data_labels=False, props=None, share_axis=False):
         """insert_line without the insert: fills and formats an existing line chart (e.g. a page's default
-        visualization after change_type(key, VIS['line'], 521))."""
+        visualization after change_type(key, VIS['line'], 521)). share_axis: 2+ metrics draw on one axis in one pane
+        (Metric Names on Break By too, as for clustered bars) instead of one pane per metric."""
         new_key = viz_key
         mets = metrics or [metric]
         xs = x if isinstance(x, list) else [x]
@@ -407,6 +476,8 @@ class Session:
                        {'zoneId': ZONE['colorBy'], 'unitId': break_by, 'unitType': 12}]
         elif len(mets) > 1:
             fields.append({'zoneId': ZONE['colorBy'], 'unitId': METRIC_NAMES, 'unitType': 4})
+            if share_axis:
+                fields.append({'zoneId': ZONE['breakBy'], 'unitId': METRIC_NAMES, 'unitType': 4})
         self.fill_zones(new_key, dataset_id, fields)
         t0, curved = self.now(), style == 'curved'
         shp = [f"'shpSmooth':{1 if curved else 0}", f"'shpSmooth_tmsp':{t0}"]
@@ -448,6 +519,28 @@ class Session:
         if number_format:
             self.edit([{'act': 'numberFormat', 'unitId': mid, 'unitType': 4, 'c': 7, 'f': number_format}], [self.node])
         return mid
+
+    def rename_dataset_attribute(self, dataset_id, attr_id, name):
+        """Dataset panel > Rename. Works for derived attributes such as time attributes."""
+        return self.edit([{'act': 'updateDA', 'dsid': dataset_id, 'attrId': attr_id, 'name': name}], [self.node])
+
+    def create_time_attributes(self, dataset_id, source, types, rename=True):
+        """Dataset panel > right-click a date > Create Time Attributes (references/time-attributes.md): one derived
+        attribute per type, renamed by our convention unless rename=False. source: {'id', 'name', 'formId',
+        'formName'}. Returns {type: {'id', 'name'}}. Create only the types the dashboard uses."""
+        if not isinstance(types, list) or not types:
+            raise ValueError('createTimeAttributes: pass only the types the image uses')
+        out = {}
+        for typ in types:
+            editor_name = f'{source["name"]} ({typ})'
+            t = self.edit([{'act': 'addDAToDataset', 'isTokenStream': True, 'name': editor_name, 'dsid': dataset_id,
+                            'forms': time_attribute_forms(typ, source)}], [self.node])
+            aid = new_object_id(t, editor_name)
+            name = time_attribute_name(source['name'], typ) if rename else editor_name
+            if rename:
+                self.rename_dataset_attribute(dataset_id, aid, name)
+            out[typ] = {'id': aid, 'name': name}
+        return out
 
     def number_format(self, metric_ids, f, category=7, viz_key=None):
         """viz_key: format the metrics in that visualization only (a Grid (Modern)'s gridKey); else dashboard-wide."""
@@ -769,6 +862,62 @@ class Session:
         if colors:
             self.element_colors(color_by or slice, colors, new_key)
 
+    def insert_heatmap(self, new_key, layout, dataset_id, grouping, color_by=None, size_by=None, bands=None,
+                       props=None, page_key='K53', proto_key='K51'):
+        """Heat Map (references/heatmap-catalog.md). grouping: attribute ids, outer first; color_by / size_by: metric ids.
+        bands: percentile colors for Color By, lowest 20% first (default HEATMAP_BANDS; [] to skip)."""
+        bands = HEATMAP_BANDS if bands is None else bands
+        self.edit([
+            {'act': 'copyUnit', 'unitKey': proto_key, 'unitType': 521, 'newKey': new_key, 'toKey': page_key},
+            _layout_action(page_key, layout),
+            _drop_zones(new_key, 2),
+            {'act': 'format', 'unitKey': new_key, 'unitType': 521, 'formatType': 1, 'format': {
+                'Visualization': {'VisualizationsEnabled': -1, 'ViewMode': 51,
+                                  'SelectedVisualization': 'VIHeatMapVisualizationStyle',
+                                  'VisualizationList': 'VIHeatMapVisualizationStyle', 'IPhoneVisualization': '',
+                                  'IPadVisualization': '', 'APhoneVisualization': '', 'ATabletVisualization': '',
+                                  'ReturnBinaryResult': False},
+                'FormattingWidget': {'ClassName': HEATMAP_CLASS, 'Enable': 1,
+                                     'WidgetProps': '<props><widgetProps><fmt></fmt></widgetProps></props>'}}},
+            {'act': 'changeGridDisplayMode', 'nodeKey': new_key, 'displayMode': 1}], [new_key])
+        fields = [{'zoneId': HEATMAP_ZONE['grouping'], 'unitId': a, 'unitType': 12, 'unitPos': i + 1}
+                  for i, a in enumerate(grouping)]
+        if color_by:
+            fields.append({'zoneId': HEATMAP_ZONE['colorBy'], 'unitId': color_by, 'unitType': 4})
+        if size_by:
+            fields.append({'zoneId': HEATMAP_ZONE['sizeBy'], 'unitId': size_by, 'unitType': 4})
+        self.fill_zones(new_key, dataset_id, fields)
+        defaults = {'ftFgGrpA': '1', 'th': '1', 'mv': 'true', 'he': '1', 'lb': 'On',
+                    'hcl': "[{'value':'#EFEFEF','opacity':1},{'value':'#E4E4E4','opacity':1},"
+                           "{'value':'#E4E4E4','opacity':1}]",
+                    'bg': "{'value':'#FFFFFF','opacity':1}",
+                    'fts': "{'headerOnMiddle':{'family':'Open Sans','style':'1'},'headerOnTop':{'header':"
+                           "{'family':'Open Sans','style':'1'},'cell':{'family':'Open Sans','style':'1'}}}"}
+        self.set_widget_props(new_key, HEATMAP_CLASS, {**defaults, **(props or {})})
+        if color_by and bands:
+            n = len(bands)
+            self.metric_thresholds(new_key, color_by, [
+                {'color': c, **({'flr': 100 * i / n} if i else {}), **({'ceil': 100 * (i + 1) / n} if i < n - 1 else {})}
+                for i, c in enumerate(bands)], 'percent')
+
+    def insert_sankey(self, new_key, layout, dataset_id, levels, metric, tooltip=(), props=None, page_key='K53',
+                      proto_key='K51'):
+        """Sankey Diagram (references/sankey-catalog.md). levels: attribute ids, first stage first (2 or more);
+        metric: the flow-width metric id; tooltip: extra metric ids. props merge over the verified look."""
+        if not levels or len(levels) < 2:
+            raise ValueError('A Sankey needs 2 or more level attributes')
+        self.insert_custom_vis(new_key, 'Sankey', layout, page_key, proto_key)
+        self.fill_zones(new_key, dataset_id,
+                        [{'zoneId': SANKEY_ZONE['levels'], 'unitId': a, 'unitType': 12, 'unitPos': i + 1}
+                         for i, a in enumerate(levels)]
+                        + [{'zoneId': SANKEY_ZONE['metric'], 'unitId': metric, 'unitType': 4}]
+                        + [{'zoneId': SANKEY_ZONE['tooltip'], 'unitId': m, 'unitType': 4, 'unitPos': i + 1}
+                           for i, m in enumerate(tooltip)])
+        look = {'ftFgGrpA': '1', 'showTotalOnLabel': 'true', 'totalAlignment': 'below', 'nodeAlignment': 'middle',
+                'isDraggingOfNodesEnabled': 'true', 'colorByNode': 'true', 'showLabelOnNode': 'false',
+                'nodeWidthAllMode': 'fixed', 'nodeWidthAllValue': '54', **(props or {})}
+        self.set_widget_props(new_key, CUSTOM_VIS_CLASS, {k: _js_string(v) for k, v in look.items()}, 'cvp')
+
     def insert_kpi_card(self, new_key, layout, page_key='K53', proto_key='K51', title=None):
         return self.edit([
             {'act': 'copyUnit', 'unitKey': proto_key, 'unitType': 521, 'newKey': new_key, 'toKey': page_key},
@@ -792,11 +941,14 @@ class Session:
         p = {k: (jdump(v) if isinstance(v, (dict, list)) else v) for k, v in p.items()}
         return self.set_widget_props(viz_key, KPI_CARD_CLASS, p)
 
-    def add_narratives(self, new_key, layout, sources, instruction, page_key='K53', proto_key='K51'):
+    def add_narratives(self, new_key, layout, sources, instruction, page_key='K53', proto_key='K51',
+                       has_format_instruction=False):
+        """has_format_instruction: the instruction asks for formatting (colors, bold). The editor sets it from the AI
+        service's answer; with it false the narrative is plain text. Library 11.6, read from the AutoNarratives plugin."""
         if '"' in instruction:
             raise ValueError('narrative instruction must not contain double quotes (the edit fails with a 500)')
         self.insert_custom_vis(new_key, 'AutoNarratives', layout, page_key, proto_key)
-        cfg = {'instruction': instruction, 'hasFormatInstruction': False,
+        cfg = {'instruction': instruction, 'hasFormatInstruction': bool(has_format_instruction),
                'recommendations': [{'vizId': 'nk-re-' + k, 'skipCalculation': True, 'removeDataLimit': True,
                                     'algorithms': {}} for k in sources]}
         return self.edit([
