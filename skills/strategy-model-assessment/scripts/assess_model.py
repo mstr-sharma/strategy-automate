@@ -6584,7 +6584,9 @@ def action_commands(action: dict, model_id: str, python: str = "python3") -> dic
         target = ["--kind", str(a.get("kind", "")), "--model-id", model_id]
         if a.get("object_id"):
             target += ["--object-id", str(a["object_id"])]
-        before = str(a.get("before_out") or f"before_{a.get('object_id') or 'model'}.json")
+        # the object as it was, to restore from: tenant data, so under ignore/exports/ (git ignores ignore/), not
+        # the repo root the phase scripts run in. The "dry run" is only this read; the body is checked at apply.
+        before = str(a.get("before_out") or f"ignore/exports/before_{a.get('object_id') or 'model'}.json")
         return {"dry_run": base + ["get-model-object"] + target + ["--out", before],
                 "apply": base + ["patch-model-object"] + target + ["--json-file", str(a.get("json_file", "")),
                                                                     "--before-out", before, "--yes"],
