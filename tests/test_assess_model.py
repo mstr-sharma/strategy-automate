@@ -649,7 +649,14 @@ class PlanTests(unittest.TestCase):
         patch = am.action_commands({"kind": "patch_model_object", "args": {
             "kind": "attribute", "object_id": "AID", "json_file": "form_type.json"}}, mid)
         self.assertEqual(patch["dry_run"][2], "get-model-object")
-        self.assertEqual(patch["apply"][-5:], ["--json-file", "form_type.json", "--before-out", "before_AID.json", "--yes"])
+        before = "ignore/exports/before_AID.json"      # tenant data: never the repo root the scripts run in
+        self.assertEqual(patch["dry_run"][-2:], ["--out", before])
+        self.assertEqual(patch["apply"][-5:], ["--json-file", "form_type.json", "--before-out", before, "--yes"])
+        whole = am.action_commands({"kind": "patch_model_object", "args": {"kind": "model", "json_file": "m.json"}}, mid)
+        self.assertEqual(whole["dry_run"][-1], "ignore/exports/before_model.json")
+        own = am.action_commands({"kind": "patch_model_object", "args": {
+            "kind": "attribute", "object_id": "AID", "json_file": "f.json", "before_out": "keep/b.json"}}, mid)
+        self.assertEqual(own["dry_run"][-1], "keep/b.json")   # an explicit before_out is kept as given
 
         facts = am.action_commands({"kind": "patch_fact_metrics", "args": {"spec": "spec.yaml"}}, mid)
         self.assertEqual(facts["dry_run"][-1], "--dry-run")
