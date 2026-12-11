@@ -26,7 +26,7 @@ class Examples(unittest.TestCase):
     def test_every_example_is_clean(self):
         for path in EXAMPLES:
             with self.subTest(example=path.name):
-                self.assertEqual(check_structure(json.loads(path.read_text())), [])
+                self.assertEqual(check_structure(json.loads(path.read_text(encoding='utf-8'))), [])
 
 
 if __name__ == '__main__':
