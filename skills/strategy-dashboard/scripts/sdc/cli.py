@@ -52,7 +52,7 @@ def cmd_profile(args):
 
 def _load(path):
     """Load a spec. A spec's "project_id" overrides MSTR_PROJECT_ID for this run."""
-    spec = json.loads(Path(path).read_text(encoding='utf-8'))
+    spec = json.loads(Path(path).read_text(encoding='utf-8-sig'))  # -sig: Windows PowerShell 5.1 writes a BOM
     if spec.get('project_id'):
         os.environ['MSTR_PROJECT_ID'] = spec['project_id']
     return spec

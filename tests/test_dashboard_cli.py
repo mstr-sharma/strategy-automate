@@ -91,6 +91,16 @@ class Cli(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("Saved", out)
 
+    def test_check_reads_a_utf8_spec_with_or_without_a_bom(self):
+        # Windows PowerShell 5.1 saves files with a BOM; the locale code page (cp1252) can't read UTF-8 text
+        spec = dict(HUB, name="Performance Hub — “regional” view")
+        for encoding in ("utf-8", "utf-8-sig"):
+            with self.subTest(encoding=encoding):
+                with open(self.spec, "w", encoding=encoding) as f:
+                    json.dump(spec, f, ensure_ascii=False)
+                code, out, _ = run("check", self.spec)
+                self.assertEqual(code, 0, out)
+
     def test_spec_project_id_overrides_the_environment(self):
         with open(self.spec, "w") as f:
             json.dump(dict(HUB, project_id="A" * 32), f)
