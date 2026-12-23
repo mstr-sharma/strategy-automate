@@ -148,6 +148,14 @@ class WriteTests(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue())["changed"], ["attribute 'Region': description"])
 
 
+class MetricSettingTests(unittest.TestCase):
+    def test_settings_are_never_sent_back(self):
+        """The server stores the settings it is sent as the metric's own, inherited or not (seen live 2026-12-23)."""
+        body = bm._full_put_body({"information": {"name": "Rate"}, "expression": {"tokens": []}, "pushDownBehavior": "automatic",
+                                  "advancedProperties": {"vldbProperties": {}}}, {"description": "d"})
+        self.assertEqual(body, {"information": {"name": "Rate", "description": "d"}, "expression": {"tokens": []}})
+
+
 class DerivedMetricTests(unittest.TestCase):
     """A derived metric's description: read with its expression as tokens, PUT back whole (verified live)."""
 

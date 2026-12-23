@@ -25,6 +25,11 @@ from sourced research per assessment, never from this file.
 `assess_model.py relationships` tests functional dependencies in the data: child → parent holds when
 `COUNT(DISTINCT child) = COUNT(DISTINCT child || parent)` (NULL kept as a value; with several facts on one fact's
 rows, `CASE WHEN "<anchor>" IS NOT NULL`: attributes of different facts in one query change each other's counts).
+A column on another table brings that table's join into the whole query and drops the rows it lacks, for every
+count in it (live 2026-12-22: 134,250 events read 7,697 beside a column of a table with 6% of the keys). So a pair is
+tested on a table that holds both when there is one, pairs share a query only when they need the same tables
+(`scope.json` `attribute_tables`, from the export), and a query that reads fewer children than the fact is known to
+hold is asked again pair by pair (`matched_only` when the pair alone still does).
 
 | Result | Meaning | Typical recommendation |
 |---|---|---|
@@ -153,6 +158,7 @@ Aggregates of fact metrics run on the fact. So:
 - Counts that held: `COUNT(<fact metric>)` with the condition in `WHERE`, and
   `COUNT(CASE WHEN <condition> THEN <fact metric> END)`; sums: `SUM(CASE WHEN <condition> THEN
   <fact metric> END)`. A condition on a metric (`CASE WHEN <metric> > 100 THEN 1`) also counted fact rows.
+  The fact metric in that COUNT may itself be a Count: see "Count metrics" below for which form reads right.
 - `COUNT(<metric>)` skips blanks: count rows with the **anchor metric** — a raw fact metric filled on
   every row (`scope` records the fullest one as `anchor`), or a governed count metric.
 - `GROUP BY` an arithmetic or cast expression of an attribute (`CAST(<period> / 100 AS INTEGER)`)
@@ -215,7 +221,11 @@ Aggregates of fact metrics run on the fact. So:
   - **Which tables are facts** (`scope`, offline 2026-11-24): a table some raw metric reads is a fact unless it
     describes an entity: a larger metric table reaches it as a lookup (its key is an attribute the larger table
     has). Such a table's metrics (a store's floor area, a category's weight) are "dimension metrics": not
-    anchors, and summed with a fact's rows they repeat the entity's value. With the export (`scope
+    anchors, and summed with a fact's rows they repeat the entity's value. The table keyed on the model's own entity
+    is both when one of its metrics is a Sum or a Count (headcount on the employees' table, balances on the
+    accounts'): it is listed under `facts` with `entity_table`, gets an anchor, a period and join-paths tests, and its
+    attributes are probed on it; the join of each other fact through the entity's key is then tried once, on one of
+    those attributes. With the export (`scope
     --model-export`), the lookup tables decide, offline. Without it: a metric table whose rows equal an
     attribute's distinct values is tested against each larger metric table (grouped by that attribute, real
     groups make it a dimension); a fact's own row id matches the first test too, but no larger fact reaches it.
@@ -332,11 +342,26 @@ Aggregates of fact metrics run on the fact. So:
   metric's "ignores a filter" warning. `create-conditional-metric` writes the `;+` (4 of 4, 2026-12-01). A
   conditional count of an attribute several fact tables hold also needs its guide (`MetricID`, `--base-metric`):
   see reference_mosaic_derived_metrics.md; `plan --scope` and the dry run require one.
-- **A fact metric that isn't a sum, read outside its aggregation** (live 2026-11-24): a Count of ids inside
-  `SUM(CASE ... THEN <count metric> END)` summed the ids (a rate of 776.7), and a LAG over a subquery's
-  `SUM(<count metric>)` read 267,821 for about 200. `check --bank` warns on a Count, Avg, Min or Max fact
-  metric inside CASE, CAST or a query with a window function (`wrapped_aggregate_lint`). Read it plain in a
-  subquery, or count rows with a Sum metric.
+- **Count metrics: which form reads right** (live 2026-12-22, the same on two tenants; `count_metric_lint`). It
+  depends on where the count is defined:
+
+  | Shape | count of a table's column (fact metric) | derived count (conditional, guided, count of a metric) |
+  |---|---|---|
+  | flat, grouped or not | `SUM` and `COUNT` right | `SUM` right; `COUNT` reads 1 per group |
+  | in a subquery (or WITH), summed again outside | `COUNT` right; `SUM` reads the number of groups (6 for 266) | `SUM` right; `COUNT` counts groups |
+  | `<agg>(CASE WHEN ... THEN metric END)` | `COUNT` right; `SUM` sums the counted column (25,472 for 30; blank for a text key) | neither: `SUM` ignores the CASE's condition, `COUNT` reads 1 |
+  | beside a filter `IN (SELECT ...)` | `COUNT` right; `SUM` reads the number of values | `SUM` right |
+  | LAG over a subquery | `COUNT` right; `SUM` shifts the summed column (187,934 for 266) | `SUM` right |
+
+  So: `COUNT("<metric>")` for a count of a column, `SUM("<metric>")` with the condition in WHERE for a derived count.
+  Right with either: an outer query with a CASE in it (`SUM(CASE WHEN c = 1 THEN n END)` over the subquery, and any
+  `SUM(n)` beside it: the CASE keeps the two aggregations apart), `MAX` / `AVG` over a subquery's `SUM`, a subquery only filtered or joined outside, a CAST around
+  the aggregate, a window function in a flat query. Averages, minimums and maximums read inside CASE, CAST or a window
+  query are warned separately (`wrapped_aggregate_lint`, live 2026-11-24): read them plain in a subquery.
+- **A blank numerator reads 0:** a compound `{A} / ZeroToNull({B})` returns 0, not blank, where A is blank and B isn't
+  (live 2026-12-22, two tenants). That is a real 0 when A counts something the group has none of, and no answer when A
+  is broken. The two can't be told apart per group; probe names the compound that reads 0 on the whole model because an
+  operand is blank everywhere.
 - **Date-typed metrics** can't be summed or averaged ("Unexpected parameters (date) for function sum"); probe
   reads them with MIN and MAX only, and flags a Count typed as a date.
 - **A listed column the connector can't query:** an attribute whose name ends in `_` is listed as
@@ -409,7 +434,7 @@ Resolved:
 - *Questions out of approved findings:* `check --findings` warns about a manual step that is a question
   for someone; `plan` counts manual steps per phase.
 - *Where apply files go:* `plan --bundle-dir` (default `ignore/apply/<model-slug>/`) writes every spec
-  there and copies the lookup CSVs to its `lookups/`; `powershell_plan.py` writes the scripts and
+  there and copies the lookup CSVs to its `lookups/`; the exports its scripts take go to its `exports/`; `powershell_plan.py` writes the scripts and
   `plan_id.txt` there, each script changes to the repo root from `$PSScriptRoot`, stale phase scripts are
   removed, and an out-dir outside `ignore/` needs `--allow-outside-ignore`. `.gitignore` backstops the old
   root paths.
@@ -523,7 +548,9 @@ Resolved:
 - *Snapshot period or event date:* `scope` records `period` for the guessed period attribute: distinct
   periods per entity on the fact (rows read through the anchor). At least 90% of entities with one period is
   an `event` date (an order, start or shipment date), at least 1.5 periods per entity on average a `snapshot`,
-  else `mixed`; no entity or anchor is `unknown`. Verified live 2026-11-19 on one model holding both: the
+  else `mixed`; no entity or anchor is `unknown`. Without a row id on the fact, an average of 1.5 isn't enough: a
+  snapshot has one row per entity and period, so more rows than that (`rows_per_entity_and_period`, 1.12 for a table
+  of course completions) reads `mixed`: events, or a snapshot at a finer grain, and no latest-period flag is offered. Verified live 2026-11-19 on one model holding both: the
   reporting period averaged 33 periods per entity (none with one), a first-payment date 1 (all but 5 of 478k
   entities). `lookups` offers no latest-period lookup for an event date, and `probe` filters an event date
   on its busiest period. A metric-only verify round reuses the previous round's `period`.
@@ -618,7 +645,8 @@ model probably cannot answer.
   defects only show in some (two live rounds on one model: a probe that tested each object alone and
   unfiltered, or filtered on the period value, or read metrics through CAST, missed the defects).
   Shapes: alone; filtered with the filter analysts use — a latest-period flag (two values, "latest" or
-  "current" in its name) when the model has one, else the latest period, or `--filter "<attr>=<value>"`;
+  "current" in its name) when the model has one, else the latest period, or `--filter "<attr>=<value>"` (with several
+  facts, a fact the filter doesn't reach is filtered on its own period);
   grouped with a partner attribute (3-30 values, `--split`). Attributes: fact rows kept in each shape
   against the matching anchor count (a lookup missing a key drops rows once a filter or second attribute
   joins); values an attribute-only query lists that have no fact rows, named; a numeric attribute read
@@ -760,7 +788,9 @@ each round (assessment and every verification) tests two outcomes:
   with its table. Findings from checks carry `checks` instead of tests: the next run lists them under
   `earlier_findings.resolved` (verified) or `still_present` (failed), and `add-findings` updates an
   unanswered one's proposal but never an answered one. While replies are missing, neither join-paths nor probe
-  lists earlier findings (one not raised yet would read as resolved), and join_paths.json says `incomplete`. A raw fact
+  lists earlier findings (one not raised yet would read as resolved), and join_paths.json says `incomplete`. A filter
+  finding is resolved only when this run applied its filter on the facts it was raised for; join-paths tests the filters
+  of all findings not declined whatever `--filter-sample` says, and lists the rest under `not_checked`. A raw fact
   metric names a table before its column; `Sum({Other Metric})` is derived and never an anchor. Exports
   keep fact-metric expressions under `fact` and relationships under `hierarchy.relationships`. With the export it also checks which tables each attribute reaches and compares the declared
   relationships with the last round (lost ones are findings). In a model with several fact tables an
@@ -932,19 +962,35 @@ label column is listed as an attribute that no metric filters on.
   kept their key form's older text). `rename-describe` writes an attribute's new description to every form
   that has other text too (the forms read as tokens and sent whole; verified live: SHOW COLUMNS then showed it,
   the forms otherwise unchanged).
-- **Caveats and their carriers (live 2026-12-01/02).** On some models get_semantics serves text the connector
-  generates, rewritten when the model is published, that drops or reverses caveats (0 of 20 verbatim); a copy
-  of the same model in the same project passed every description through word for word. So it is detected per
-  model, never assumed: `scope --model-export` compares the two (`notes.semantics_descriptions`, with the
-  `rewritten` names); without the export it isn't checked, and `plan` says so. Names reach readers word for word
-  either way. On such a model each planned description that states a caveat (how not to read it: only, not,
-  excludes, use ..., or a function to read it with) needs a `carrier` on its `rename_describe` item, or a list of
-  them: `{"kind": "name"}` (the item's name says it), `{"kind": "metric", "metric": "<name>"}` (a metric
+- **Generated descriptions (live 2026-12-01/02, cause and fix 2026-12-23).** A model enabled for AI gets a second set
+  of descriptions, generated from names and sample values, and `get_semantics` shows those in place of the model's
+  own; it shows no metric formulas either. SHOW COLUMNS keeps both. The generated text drops caveats, and can be
+  wrong (a count read as a yes/no flag, a word in a name read as a department); a copy of the same model not enabled
+  for AI passes every description through. So it is detected per model: `scope` compares the two, from
+  `--model-export` or, when no metric shows a formula, from one SHOW COLUMNS (`notes.semantics_descriptions`, with
+  the `rewritten` names and the counts `described_as_flag`; formulas filled from it have `formula_source:
+  show_columns`). What was tried on one model of 83 objects:
+  - Editing the model's description and certifying leaves the generated text as it was. Enabling for AI again
+    generates new text for the edited objects only.
+  - No wording survives the generator: caveat alone, caveat first, "IMPORTANT:", `key: value`, "keep this word for
+    word", the generator's own style and a plain sentence were all lost.
+  - A text written to the AI descriptions (`GET` / `PATCH /api/cubes/{id}/aiDescriptions`, what Studio's AI
+    Description dialog sends) shows word for word at once, and stays through later AI runs, even after the model's
+    description changed. So the two must be written together from then on. The endpoint is internal in the spec.
+  - The model's own description (`get_models`) and the names are never rewritten.
+  `rename-describe` therefore writes both and reports `ai_descriptions`; the action `write_ai_descriptions`
+  (`build_mosaic.py ai-descriptions --from-model`, phase 6; `args.objects` limits it) puts the model's own texts over
+  the generated ones, keeping a copy that `--restore` puts back. Before proposing it, check that the model's own
+  texts are right: the generated ones come from the data, and can be right where the model's are not. An object
+  created after AI was enabled is `not_listed` until it is enabled again.
+- **Carriers, for when that write is refused.** A caveat (how not to read the object: only, not, excludes, or a
+  function to read it with; "Use for ..." isn't one) can also have a `carrier` on its `rename_describe` item, or a
+  list of them: `{"kind": "name"}` (the item's name says it), `{"kind": "metric", "metric": "<name>"}` (a metric
   that is right however it is used) or `{"kind": "show_columns_only"}` (decided: only SHOW COLUMNS readers get
-  it). `"caveat": "<part of the sentence>"` limits one to a sentence. `plan --scope` lists every caveat under
-  `caveats`, warns on those `without_carrier` and refuses a carrier that names no metric; `check-descriptions` reads
-  the descriptions and the carriers back (`reached`, `missing`, `show_columns_only`) and lists a caveat the
-  rewrite dropped with no carrier under `needs_carrier`.
+  it). `"caveat": "<part of the sentence>"` limits one to a sentence. `plan` lists every caveat under `caveats` and
+  refuses a carrier that names no metric; `check-descriptions` reads the descriptions and the carriers back
+  (`reached`, `missing`, `show_columns_only`) and lists a caveat that get_semantics lost with no carrier under
+  `needs_carrier`.
 - **Planning a finding again.** A reworked finding (approved or modified, with `applied_phases`) can hold actions
   that ran and new ones for the same phase, so the phase alone can't tell them apart. Pass `plan` a `--scope`
   read after the last applied phase: a create whose object the model has is left out, as is a rename whose new
@@ -1029,7 +1075,7 @@ yet. The key's type is checked by the command, so no retype step follows.
 `join`, `format`, `description`, `replace`, `kind`, `object_id`, `json_file`, `spec`; for
 `add_lookup_table`: `csv`, `key_attribute`, `new_attributes`, `new_forms`; for `change_column_type`:
 `column`, `type`, `date_format`, `table`; for `source_change`: `table`, `column`, `change`; for
-`wire_relationships`: `relationships`; for `create_formula_attribute`: see above; for `rename_describe`: `items`; for `patch_fact_metrics`: `spec` or inline `metrics` / `presets`; for `create_level_metric`: `name`, `source_metric`, `entity_attribute`, `inner`, `outer`;
+`wire_relationships`: `relationships`; for `create_formula_attribute`: see above; for `rename_describe`: `items`; for `write_ai_descriptions`: `objects` (none: all); for `patch_fact_metrics`: `spec` or inline `metrics` / `presets`; for `create_level_metric`: `name`, `source_metric`, `entity_attribute`, `inner`, `outer`;
 for `create_weighted_average`: `name`, exactly one of `value_attribute` / `value_metric`, `weight_metric`,
 `entity_attribute`, `numerator_name`, `denominator_name`). `entity_attribute` takes a list when the value is stored
 per combination (customer and survey). `patch_model_object` takes its request as `body`: `plan` writes it into the
