@@ -6107,10 +6107,10 @@ def time_shift_period(function: str) -> str:
 
 def time_shift_text(function: str, attribute: dict, periods: int | None, source: dict, aggregation: str) -> str:
     """The formula as the service shows it: Sum(PreviousMonth({Order Date} (ID),1,Sales)). The service writes a
-    one-word metric name bare and braces any other ({net sales}); seen live 2026-11-17."""
-    name = source["name"]
-    ref = name if _re.fullmatch(r"[A-Za-z_]\w*", name) else f"{{{name}}}"
-    args = [f"{{{attribute['name']}}} (ID)"] + ([str(periods)] if function.startswith("Previous") else [])
+    one-word metric name bare and braces any other ({net sales}); seen live 2026-11-17. The ID form shows under its own name,
+    which `attribute` carries as id_form when it isn't ID ({Order Date ID}); seen live 2026-12-30."""
+    ref, form = (n if _re.fullmatch(r"[A-Za-z_]\w*", n) else f"{{{n}}}" for n in (source["name"], attribute.get("id_form") or "ID"))
+    args = [f"{{{attribute['name']}}} ({form})"] + ([str(periods)] if function.startswith("Previous") else [])
     return f"{aggregation}({function}({','.join(args + [ref])}))"
 
 
@@ -6209,7 +6209,9 @@ def cmd_create_time_shift_metric(m: MSTR, args):
     attribute = resolve_model_object_ref(m, args.model_id, "attributes", "attribute", args.time_attribute)
     r = m.get(f"{mp}/attributes/{attribute['objectId']}")
     if not r.ok: die(f"read '{attribute['name']}': {format_mstr_error(r)}")
-    types = _smart_types(_json_or(r, {}))
+    definition = _json_or(r, {}) or {}
+    attribute["id_form"] = next((f.get("name") for f in definition.get("forms") or [] if f.get("id") == ID_FORM), None)
+    types = _smart_types(definition)
     period = time_shift_period(function)
     missing = [t for t in ("day_interval", f"{period}_interval") if t not in types]
     if missing:
@@ -6610,7 +6612,7 @@ def cmd_delete_derived_metric(m: MSTR, args):
     Before deleting, reads every other derived metric of the model and lists the ones that
     refer to it; refuses when there are any, unless --force. (What the service does to a
     dependent metric when its operand is deleted has not been verified.) Requires --yes;
-    --dry-run reports the target and its dependents and writes nothing.
+    --dry-run reports the target and its dependents, writes nothing, and fails where the delete would.
     """
     key = getattr(args, "object_id", None) or getattr(args, "name", None)
     if not key: die("pass --name or --object-id")
@@ -6639,13 +6641,16 @@ def cmd_delete_derived_metric(m: MSTR, args):
         if not r.ok: die(f"read '{info.get('name')}' to check dependents: {format_mstr_error(r)}")
         if _metric_references(_json_or(r, {}), target):
             dependents.append({"objectId": oid, "name": info.get("name")})
-    report = {"target": target, "dependents": dependents}
+    used_by = f"'{target['name']}' is used by {len(dependents)} derived metric(s): {[d['name'] for d in dependents]}"
+    refused = bool(dependents) and not getattr(args, "force", False)
     if dry_run:
-        print(json.dumps({"ok": True, "dry_run": True, **report}, indent=2))
+        print(json.dumps({"ok": not refused, "dry_run": True, "target": target, "dependents": dependents,
+                          **({"warnings": [f"{used_by}; --force deletes it all the same"]} if dependents and not refused else {})},
+                         indent=2))
+    if refused:
+        die(f"{used_by}. Delete or rewrite those first, or pass --force.")
+    if dry_run:
         return
-    if dependents and not getattr(args, "force", False):
-        die(f"'{target['name']}' is used by {len(dependents)} derived metric(s): "
-            f"{[d['name'] for d in dependents]}. Delete or rewrite those first, or pass --force.")
     cs = open_cs(m)
     try:
         r = m.delete(f"{mp}/metrics/{target['objectId']}")
@@ -8224,7 +8229,8 @@ def _ai_texts(obj: dict) -> list[str]:
 
 def ai_description_updates(ai: dict, wanted: dict[str, dict]) -> tuple[list[dict], list[str], int]:
     """-> (objects to PATCH, wanted names the AI descriptions don't list, how many already read as wanted).
-    wanted: {objectId: {name, desc, forms: {form id: text}}}; a form without its own text takes the object's."""
+    wanted: {objectId: {name, desc, forms: {form id: text}}}; a form that isn't in `forms` takes the object's. "" is a text, the
+    blank one (the service keeps it, seen live 2026-12-30); None says nothing, and the text there now stays."""
     have = {str(o.get("id") or "").upper(): o for o in ai.get("objects") or []}
     out, missing, same = [], [], 0
     for oid, w in wanted.items():
@@ -8234,15 +8240,17 @@ def ai_description_updates(ai: dict, wanted: dict[str, dict]) -> tuple[list[dict
             continue
         entry = {k: o[k] for k in ("id", "name", "type") if o.get(k)}
         own = {str(k).upper(): v for k, v in (w.get("forms") or {}).items()}
+
+        def text(now: Any, *said: Any) -> str:
+            return next((str(t) for t in said if t is not None), str(now or ""))
         if o.get("forms"):
             forms = [{"id": f.get("id"), "name": f.get("name"),
-                      "desc": own.get(str(f.get("id")).upper()) or w.get("desc") or f.get("desc") or ""}
-                     for f in o["forms"]]
+                      "desc": text(f.get("desc"), own.get(str(f.get("id")).upper()), w.get("desc"))} for f in o["forms"]]
             changed = any(f["desc"] != (old.get("desc") or "") for f, old in zip(forms, o["forms"]))
             entry["forms"] = forms
         else:
-            changed = bool(w.get("desc")) and w["desc"] != (o.get("desc") or "")
-            entry["desc"] = w.get("desc") or ""
+            entry["desc"] = text(o.get("desc"), w.get("desc"))
+            changed = entry["desc"] != (o.get("desc") or "")
         if changed:
             out.append(entry)
         else:
@@ -8297,7 +8305,7 @@ def own_descriptions(model: dict) -> dict[str, dict]:
         oid, desc = info.get("objectId") or o.get("objectId"), str(info.get("description") or "").strip()
         forms = {str(f.get("id")): f["description"] for f in o.get("forms") or [] if str(f.get("description") or "").strip()}
         if oid and (desc or forms):
-            out[str(oid)] = {"name": info.get("name") or o.get("name"), "desc": desc, "forms": forms}
+            out[str(oid)] = {"name": info.get("name") or o.get("name"), "desc": desc or None, "forms": forms}
     for kind in ("attributes", "factMetrics", "metrics"):
         for o in model.get(kind) or []:
             add(o)
@@ -8327,9 +8335,9 @@ def cmd_ai_descriptions(m: MSTR, args):
         return
     if args.restore:
         saved = _load_json_arg(None, args.restore) or {}
-        wanted = {str(o.get("id")): {"name": o.get("name"), "desc": o.get("desc") or "",
-                                     "forms": {str(f.get("id")): f.get("desc") for f in o.get("forms") or [] if f.get("desc")}}
-                  for o in saved.get("objects") or [] if _ai_texts(o)}
+        wanted = {str(o.get("id")): {"name": o.get("name"), "desc": o.get("desc") or "",      # a blank one is put back too
+                                     "forms": {str(f.get("id")): f.get("desc") or "" for f in o.get("forms") or []}}
+                  for o in saved.get("objects") or []}
     else:
         r = m.post(f"/api/model/dataModels/{args.model_id}/export")
         if not r.ok:
